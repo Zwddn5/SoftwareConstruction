@@ -22,19 +22,14 @@ public class SystemMain {
 
   public static void main(String[] args) {
 
-    // new之后会自动加载文件里面的数据
     UserDao userDao = new UserDao();
     ResourceDao resourceDao = new ResourceDao();
     ReserveRecordDao reserveRecordDao = new ReserveRecordDao();
 
-    // 创建用户对象
     UserService userService = new UserService();
-    // 创建资源对象
     ResourceService resourceService = new ResourceService();
-    // 创建预约记录对象
     ReserveRecordService reserveRecordService = new ReserveRecordService();
 
-    // 创建Scanner对象，用于用户输入
     Scanner scanner = new Scanner(System.in);
 
     // 管理员视图

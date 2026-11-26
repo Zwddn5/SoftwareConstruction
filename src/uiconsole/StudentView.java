@@ -64,7 +64,7 @@ public class StudentView {
         switch (opt) {
           case 1:
             {
-            Result<List<entity.CampusResource>> res = resourceService.queryAvailableResources();
+            Result<List<CampusResource>> res = resourceService.queryAvailableResources();
             if (res.isSuccess()) {
               List<CampusResource> list = res.getData();
               if (list.isEmpty()) {

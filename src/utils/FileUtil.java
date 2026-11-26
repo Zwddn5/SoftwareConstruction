@@ -39,9 +39,12 @@ public class FileUtil {
     File file = new File(USER_FILE);
     if (!file.exists()) {
       try {
-        file.createNewFile();
+        boolean created = file.createNewFile();
+        if (created) {
+          System.out.println("用户文件初始化成功");
+        }
       } catch (IOException e) {
-        e.printStackTrace();
+        throw new RuntimeException("创建用户文件失败：" + e.getMessage(), e);
       }
     }
   }
@@ -53,12 +56,10 @@ public class FileUtil {
    */
 
   public static List<User> loadUsers() {
-    initUserFile(); // 确保文件存在
+    initUserFile();
     List<User> userList = new ArrayList<>();
-    // try-with-resources管理流，自动关闭
     try (BufferedReader br = Files.newBufferedReader(Paths.get(USER_FILE))) {
       String line;
-      // 读取一整行数据，按逗号切割，得到字符串数组
       while ((line = br.readLine()) != null) {
         if (line.isBlank()) {
           continue;
@@ -67,7 +68,6 @@ public class FileUtil {
         if (parts.length != 4) {
           continue;
         }
-        // 字符串转为user对象，反序列化
         String username = parts[0];
         String password = parts[1];
         String role = parts[2];
@@ -81,7 +81,7 @@ public class FileUtil {
         userList.add(user);
       }
     } catch (IOException e) {
-      e.printStackTrace();
+      throw new RuntimeException("读取用户文件失败：" + e.getMessage(), e);
     }
     return userList;
   }
@@ -101,12 +101,12 @@ public class FileUtil {
             u.getUsername(),
             u.getPassword(),
             u.getRole(),
-            SDF.format(u.getRegisterTime())); // format()与parse()是逆操作
+            SDF.format(u.getRegisterTime()));
         bw.write(line);
         bw.newLine();
       }
     } catch (IOException e) {
-      e.printStackTrace();
+      throw new RuntimeException("写入用户文件失败：" + e.getMessage(), e);
     }
   }
 
@@ -120,9 +120,12 @@ public class FileUtil {
     File file = new File(RESOURCE_FILE);
     if (!file.exists()) {
       try {
-        file.createNewFile();
+        boolean created = file.createNewFile();
+        if (created) {
+          System.out.println("资源文件初始化成功");
+        }
       } catch (IOException e) {
-        e.printStackTrace();
+        throw new RuntimeException("创建资源文件失败：" + e.getMessage(), e);
       }
     }
   }
@@ -163,7 +166,7 @@ public class FileUtil {
         resourceList.add(res);
       }
     } catch (IOException e) {
-      e.printStackTrace();
+      throw new RuntimeException("读取资源文件失败：" + e.getMessage(), e);
     }
     return resourceList;
   }
@@ -191,7 +194,7 @@ public class FileUtil {
         bw.newLine();
       }
     } catch (IOException e) {
-      e.printStackTrace();
+      throw new RuntimeException("写入资源文件失败：" + e.getMessage(), e);
     }
   }
 
@@ -209,9 +212,12 @@ public class FileUtil {
     File file = new File(RESERVE_FILE);
     if (!file.exists()) {
       try {
-        file.createNewFile();
+        boolean created = file.createNewFile();
+        if (created) {
+          System.out.println("预约记录文件初始化成功");
+        }
       } catch (IOException e) {
-        e.printStackTrace();
+        throw new RuntimeException("创建预约记录文件失败：" + e.getMessage(), e);
       }
     }
   }
@@ -248,7 +254,7 @@ public class FileUtil {
         list.add(record);
       }
     } catch (Exception e) {
-      e.printStackTrace();
+      throw new RuntimeException("读取预约记录文件失败：" + e.getMessage(), e);
     }
     return list;
   }
@@ -278,7 +284,7 @@ public class FileUtil {
         bw.newLine();
       }
     } catch (IOException e) {
-      e.printStackTrace();
+      throw new RuntimeException("写入预约记录文件失败：" + e.getMessage(), e);
     }
   }
 }

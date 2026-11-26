@@ -1,4 +1,4 @@
-package Test;
+package service;
 
 public class ResourceUpdateDebugTest {
 }

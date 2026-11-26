@@ -10,7 +10,6 @@ public class Result<T> {
   private String msg;
   private T data;
 
-  // 私有构造，只能通过静态工厂创建对象
   private Result() {
   }
 
@@ -129,13 +128,9 @@ public class Result<T> {
   @Override
   public String toString() {
     return "result.Result{"
-        +
-        "success=" + success
-        +
-        ", msg='" + msg + '\''
-        +
-        ", data=" + data
-        +
-        '}';
+        + "success=" + success
+        + ", msg='" + msg + '\''
+        + ", data=" + data
+        + '}';
   }
 }

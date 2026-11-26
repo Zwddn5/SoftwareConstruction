@@ -33,6 +33,17 @@ public class ReserveRecordService {
   }
 
   /**
+   * 测试用的构造函数.
+   *
+   * @param reserveRecordDao 预约记录数据访问对象.
+   * @param resourceDao 资源数据访问对象.
+   */
+  public ReserveRecordService(ReserveRecordDao reserveRecordDao, ResourceDao resourceDao) {
+    this.reserveRecordDao = reserveRecordDao;
+    this.resourceDao = resourceDao;
+  }
+
+  /**
    * 学生提交预约申请.
    *
    * @param applicantUsername 当前登录学生用户名.
@@ -49,7 +60,7 @@ public class ReserveRecordService {
                                            LocalDateTime end,
                                            String remark) {
     List<CampusResource> resourceList = resourceDao.findAll();
-    // 1.校验资源是否存在
+
     Optional<CampusResource> optRes = resourceList.stream()
         .filter(r -> r.getId().equals(resId))
         .findFirst();
@@ -57,11 +68,11 @@ public class ReserveRecordService {
       return Result.fail("预约资源不存在");
     }
     CampusResource resource = optRes.get();
-    // 2.只能预约状态AVAILABLE可预约的资源
+
     if (!ResourceStatus.AVAILABLE.equals(resource.getStatus())) {
       return Result.fail("该资源不可预约（占用/停用）");
     }
-    // 3.时间基础校验：开始不能晚于结束；预约时间不能早于当前时刻
+    // 开始不能晚于结束；预约时间不能早于当前时刻
     if (start.isAfter(end)) {
       return Result.fail("预约开始时间不能晚于结束时间");
     }
@@ -71,7 +82,7 @@ public class ReserveRecordService {
 
     List<ReserveRecord> reserveList = reserveRecordDao.findAll();
 
-    // 4.时间冲突校验：该资源已经存在状态为PASS的预约，时间段重叠，禁止提交
+    // 时间冲突校验：该资源已经存在状态为PASS的预约，时间段重叠，禁止提交
     List<ReserveRecord> passReserveList = reserveList.stream()
         .filter(r -> resId.equals(r.getResourceId()))
         .filter(r -> ReserveStatus.PASS.equals(r.getStatus()))
@@ -85,7 +96,7 @@ public class ReserveRecordService {
         return Result.fail("预约时间段与已通过预约发生冲突，无法提交申请");
       }
     }
-    // 5.构造预约记录，状态默认PENDING待审核
+    // 构造预约记录，状态默认PENDING待审核
     String recordId = "RE" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     ReserveRecord record = new ReserveRecord();
     record.setRecordId(recordId);
@@ -153,9 +164,8 @@ public class ReserveRecordService {
 
     List<CampusResource> resourceList = resourceDao.findAll();
 
-    // 状态改为CANCEL已取消
     rec.setStatus(ReserveStatus.CANCEL);
-    // 业务联动：如果原来状态是PASS已通过 → 资源恢复AVAILABLE可预约
+    // 如果原来状态是PASS已通过 -> 资源恢复AVAILABLE可预约
     if (ReserveStatus.PASS.equals(status)) {
       Optional<CampusResource> optRes = resourceList.stream()
           .filter(r -> r.getId().equals(rec.getResourceId()))
