@@ -15,6 +15,8 @@ public class ReserveRecord {
   private LocalDateTime reserveEndTime;
   private ReserveStatus status;
   private String remark;
+  private String rejectReason;
+  private LocalDateTime auditTime;
 
   /**
    * 无参构造方法.
@@ -33,10 +35,13 @@ public class ReserveRecord {
    * @param reserveEndTime    预约结束时间.
    * @param status            预约状态.
    * @param remark            预约备注.
+   *
+   *
    */
   public ReserveRecord(String recordId, String resourceId, String applicantUsername,
                        LocalDateTime applyTime, LocalDateTime reserveStartTime,
-                       LocalDateTime reserveEndTime, ReserveStatus status, String remark) {
+                       LocalDateTime reserveEndTime, ReserveStatus status, String remark,
+                       String rejectReason, LocalDateTime auditTime) {
     this.recordId = recordId;
     this.resourceId = resourceId;
     this.applicantUsername = applicantUsername;
@@ -45,6 +50,8 @@ public class ReserveRecord {
     this.reserveEndTime = reserveEndTime;
     this.status = status;
     this.remark = remark;
+    this.rejectReason = rejectReason;
+    this.auditTime = auditTime;
   }
 
   // getter & setter
@@ -112,6 +119,22 @@ public class ReserveRecord {
     this.remark = remark;
   }
 
+  public String getRejectReason() {
+    return rejectReason;
+  }
+
+  public void setRejectReason(String rejectReason) {
+    this.rejectReason = rejectReason;
+  }
+
+  public LocalDateTime getAuditTime() {
+    return auditTime;
+  }
+
+  public void setAuditTime(LocalDateTime auditTime) {
+    this.auditTime = auditTime;
+  }
+
   @Override
   public String toString() {
     return "ReserveRecord{"
@@ -120,8 +143,10 @@ public class ReserveRecord {
         + ", applicantUsername='" + applicantUsername + '\''
         + ", applyTime=" + applyTime + ", reserveStartTime="
         + reserveStartTime + ", reserveEndTime=" + reserveEndTime
-        + ", status=" + status + ", remark="
-        + remark + '\''
+        + ", status=" + status
+        + ", remark=" + remark + '\''
+        + ", rejectReason=" + rejectReason + '\''
+        + ", auditTime=" + auditTime
         + '}';
   }
 }

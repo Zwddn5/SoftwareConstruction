@@ -41,12 +41,7 @@ public class MainView {
   public void start() {
     boolean running = true;
     while (running) {
-      System.out.println("\n====校园资源预约系统====");
-      System.out.println("1. 用户登录");
-      System.out.println("2. 用户注册");
-      System.out.println("0. 退出系统");
-      System.out.print("请输入你的选择：");
-
+      printMainView();
       int choice;
       try {
         choice = scanner.nextInt();
@@ -55,45 +50,18 @@ public class MainView {
         System.out.println("请输入合法数字！");
         continue;
       }
-
       switch (choice) {
         case 1:
-          // 登录
           try {
-            scanner.nextLine();
-            System.out.println("==== 用户登录 ====");
-            System.out.print("请输入用户名：");
-            String username = scanner.next();
-            System.out.print("请输入密码：");
-            String password = scanner.next();
-
-            Result<User> loginResult = userService.doLogin(username, password);
-            User loginUser = loginResult.getData();
-            System.out.println(loginResult.getMsg());
-
-            // 根据角色进入不同子菜单
-            if ("admin".equals(loginUser.getRole())) {
-              adminView.showMenu(scanner, loginUser);
-            } else {
-              studentView.showMenu(scanner, loginUser);
-            }
+            login();
           } catch (BusinessException e) {
             System.out.println("【业务提示】" + e.getMessage());
           }
           break;
 
         case 2:
-          // 注册
           try {
-            scanner.nextLine();
-            System.out.println("==== 用户注册 ====");
-            System.out.print("请输入用户名：");
-            String username = scanner.next();
-            System.out.print("请输入密码：");
-            String password = scanner.next();
-
-            Result<Void> regResult = userService.doRegister(username, password);
-            System.out.println(regResult.getMsg());
+            resigster();
           } catch (BusinessException e) {
             System.out.println("【业务提示】" + e.getMessage());
           }
@@ -107,6 +75,46 @@ public class MainView {
         default:
           System.out.println("无效选项，请重新选择");
       }
+    }
+  }
+
+  public void printMainView() {
+    System.out.println("\n====校园资源预约系统====");
+    System.out.println("1. 用户登录");
+    System.out.println("2. 用户注册");
+    System.out.println("0. 退出系统");
+    System.out.print("请输入你的选择：");
+  }
+
+  public void resigster() {
+    scanner.nextLine();
+    System.out.println("==== 用户注册 ====");
+    System.out.print("请输入用户名：");
+    String username = scanner.next();
+    System.out.print("请输入密码：");
+    String password = scanner.next();
+
+    Result<Void> regResult = userService.doRegister(username, password);
+    System.out.println(regResult.getMsg());
+  }
+
+  public void login() {
+    scanner.nextLine();
+    System.out.println("==== 用户登录 ====");
+    System.out.print("请输入用户名：");
+    String username = scanner.next();
+    System.out.print("请输入密码：");
+    String password = scanner.next();
+
+    Result<User> loginResult = userService.doLogin(username, password);
+    User loginUser = loginResult.getData();
+    System.out.println(loginResult.getMsg());
+
+    // 根据角色进入不同子菜单
+    if ("admin".equals(loginUser.getRole())) {
+      adminView.showMenu(scanner, loginUser);
+    } else {
+      studentView.showMenu(scanner, loginUser);
     }
   }
 }

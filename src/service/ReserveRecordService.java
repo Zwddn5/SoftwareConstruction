@@ -6,12 +6,12 @@ import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.ReserveStatus;
 import entity.ResourceStatus;
+import exception.BusinessException;
 import exception.PermissionDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import result.Result;
 
 /**
@@ -72,7 +72,7 @@ public class ReserveRecordService {
     if (!ResourceStatus.AVAILABLE.equals(resource.getStatus())) {
       return Result.fail("该资源不可预约（占用/停用）");
     }
-    // 开始不能晚于结束；预约时间不能早于当前时刻
+
     if (start.isAfter(end)) {
       return Result.fail("预约开始时间不能晚于结束时间");
     }
@@ -82,14 +82,12 @@ public class ReserveRecordService {
 
     List<ReserveRecord> reserveList = reserveRecordDao.findAll();
 
-    // 时间冲突校验：该资源已经存在状态为PASS的预约，时间段重叠，禁止提交
     List<ReserveRecord> passReserveList = reserveList.stream()
         .filter(r -> resId.equals(r.getResourceId()))
         .filter(r -> ReserveStatus.PASS.equals(r.getStatus()))
         .toList();
 
     for (ReserveRecord passRec : passReserveList) {
-      // 时间段重叠判断：!(结束早于对方开始 || 开始晚于对方结束) → 代表冲突
       boolean conflict = !(end.isBefore(passRec.getReserveStartTime())
           || start.isAfter(passRec.getReserveEndTime()));
       if (conflict) {
@@ -124,7 +122,7 @@ public class ReserveRecordService {
     List<ReserveRecord> reserveList = reserveRecordDao.findAll();
     List<ReserveRecord> myList = reserveList.stream()
         .filter(r -> loginUsername.equals(r.getApplicantUsername()))
-        .collect(Collectors.toList());
+        .toList();
     return Result.success("查询我的预约成功", myList);
   }
 
@@ -156,17 +154,15 @@ public class ReserveRecordService {
     if (!rec.getApplicantUsername().equals(loginUsername)) {
       throw new PermissionDeniedException("无权取消他人预约记录");
     }
-    ReserveStatus status = rec.getStatus();
+    ReserveStatus oldStatus = rec.getStatus();
+
     // 只有PENDING、PASS可以取消
-    if (status == ReserveStatus.REJECT || status == ReserveStatus.CANCEL) {
-      return Result.fail("当前预约状态不支持取消");
-    }
-
-    List<CampusResource> resourceList = resourceDao.findAll();
-
+    checkStatusTransition(oldStatus, ReserveStatus.CANCEL);
     rec.setStatus(ReserveStatus.CANCEL);
+
     // 如果原来状态是PASS已通过 -> 资源恢复AVAILABLE可预约
-    if (ReserveStatus.PASS.equals(status)) {
+    if (ReserveStatus.PASS.equals(oldStatus)) {
+      List<CampusResource> resourceList = resourceDao.findAll();
       Optional<CampusResource> optRes = resourceList.stream()
           .filter(r -> r.getId().equals(rec.getResourceId()))
           .findFirst();
@@ -218,9 +214,11 @@ public class ReserveRecordService {
       return Result.fail("预约记录不存在");
     }
     ReserveRecord rec = optRec.get();
-    if (!ReserveStatus.PENDING.equals(rec.getStatus())) {
-      return Result.fail("仅待审核(PENDING)状态预约可以审核通过");
-    }
+
+    // 状态机校验
+    checkStatusTransition(rec.getStatus(), ReserveStatus.PASS);
+    rec.setStatus(ReserveStatus.PASS);
+    rec.setAuditTime(LocalDateTime.now());
 
     List<CampusResource> resourceList = resourceDao.findAll();
 
@@ -249,7 +247,7 @@ public class ReserveRecordService {
    * @return 操作结果.
    */
 
-  public Result<Void> auditReject(String loginRole, String recordId) {
+  public Result<Void> auditReject(String loginRole, String recordId, String rejectReason) {
     if (!"admin".equals(loginRole)) {
       throw new PermissionDeniedException("权限不足，只有管理员可以执行审核");
     }
@@ -262,12 +260,55 @@ public class ReserveRecordService {
       return Result.fail("预约记录不存在");
     }
     ReserveRecord rec = optRec.get();
-    if (!ReserveStatus.PENDING.equals(rec.getStatus())) {
-      return Result.fail("仅待审核(PENDING)状态预约可以驳回");
-    }
+    // 状态机校验
+    checkStatusTransition(rec.getStatus(), ReserveStatus.REJECT);
     rec.setStatus(ReserveStatus.REJECT);
+    rec.setAuditTime(LocalDateTime.now()); // 审核时间
+    rec.setRejectReason(rejectReason); // 驳回原因
+
     reserveRecordDao.saveAll(reserveList);
     return Result.success("预约已驳回");
   }
+
+  /**
+   * 状态机校验：只允许任务11规定的状态流转.
+   *
+   * @param oldStatus 当前状态.
+   * @param newStatus 目标状态.
+   */
+
+  private void checkStatusTransition(ReserveStatus oldStatus, ReserveStatus newStatus) {
+    boolean allow = switch (oldStatus) {
+      case PENDING -> newStatus == ReserveStatus.PASS
+          || newStatus == ReserveStatus.REJECT
+          || newStatus == ReserveStatus.CANCEL;
+      case PASS -> newStatus == ReserveStatus.CANCEL;
+      case REJECT, CANCEL -> false;
+    };
+    if (!allow) {
+      throw new BusinessException("预约当前为【" + oldStatus + "】状态，不允许执行该操作");
+    }
+  }
+
+  /**
+   * 管理员：查询全部待审核(PENDING)预约.
+   *
+   * @param loginRole 当前登录用户角色.
+   * @return 操作结果,包含预约记录列表.
+   */
+
+  public Result<List<ReserveRecord>> queryPendingReserve(String loginRole) {
+    if (!"admin".equals(loginRole)) {
+      throw new PermissionDeniedException("权限不足");
+    }
+    List<ReserveRecord> all = reserveRecordDao.findAll();
+    List<ReserveRecord> pending = all.stream()
+        .filter(r -> ReserveStatus.PENDING.equals(r.getStatus()))
+        .toList();
+    return Result.success("查询待审核预约成功", pending);
+  }
 }
+
+
+
 

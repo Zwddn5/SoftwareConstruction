@@ -4,8 +4,10 @@ import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.User;
 import exception.BusinessException;
+
 import java.util.List;
 import java.util.Scanner;
+
 import result.Result;
 import service.ReserveRecordService;
 import service.ResourceService;
@@ -14,6 +16,7 @@ import service.ResourceService;
  * 管理员登录之后的界面.
  */
 
+@SuppressWarnings("JavaPrintToLogpoint")
 public class AdminView {
   private final ResourceService resourceService;
   private final ReserveRecordService reserveRecordService;
@@ -21,7 +24,7 @@ public class AdminView {
   /**
    * 构造方法.
    *
-   * @param resourceService 资源服务对象，用来操作资源.
+   * @param resourceService      资源服务对象，用来操作资源.
    * @param reserveRecordService 预约记录服务对象，用来操作预约记录.
    */
 
@@ -34,24 +37,14 @@ public class AdminView {
   /**
    * 显示管理员菜单，处理管理员选项.
    *
-   * @param scanner 用于从控制台读取用户输入的Scanner对象.
+   * @param scanner    用于从控制台读取用户输入的Scanner对象.
    * @param loginAdmin 当前登录的管理员用户.
    */
 
   public void showMenu(Scanner scanner, User loginAdmin) {
     boolean run = true;
     while (run) {
-      System.out.println("\n--------管理员操作菜单--------");
-      System.out.println("1 新增校园资源");
-      System.out.println("2 查询全部资源");
-      System.out.println("3 修改资源");
-      System.out.println("4 删除资源");
-      System.out.println("5 根据名称模糊查询资源");
-      System.out.println("6 查询全部预约记录");
-      System.out.println("7 预约审核【通过】");
-      System.out.println("8 预约审核【驳回】");
-      System.out.println("0 返回上层主菜单");
-      System.out.print("请输入选择：");
+      showAdminMenu();
       int opt;
       try {
         opt = scanner.nextInt();
@@ -63,132 +56,32 @@ public class AdminView {
       try {
         switch (opt) {
           case 1:
-            {
-            scanner.nextLine();
-            System.out.print("请输入资源名称：");
-            final String name = scanner.next();
-            scanner.nextLine();
-            System.out.print("请输入资源类型(教室/实验室/设备/场地)：");
-            final String type = scanner.nextLine();
-            System.out.print("请输入位置：");
-            final String location = scanner.nextLine();
-            System.out.print("请输入描述：");
-            final String desc = scanner.nextLine();
-            Result<Void> res = resourceService
-                .addResource(loginAdmin.getRole(), name, type, location, desc);
-            System.out.println(res.getMsg());
+            addResource(scanner, loginAdmin);
             break;
-            }
           case 2:
-            {
-            Result<List<entity.CampusResource>> res
-                = resourceService.queryAllResource(loginAdmin.getRole());
-            if (res.isSuccess()) {
-              List<entity.CampusResource> list = res.getData();
-              if (list.isEmpty()) {
-                System.out.println("暂无资源数据");
-              } else {
-                list.forEach(System.out::println);
-              }
-            } else {
-              System.out.println(res.getMsg());
-            }
+            queryAllSource(loginAdmin);
             break;
-            }
-          // 3 修改资源
           case 3:
-            {
-            scanner.nextLine();
-            System.out.print("请输入要修改的资源ID：");
-            final String editId = scanner.nextLine();
-
-            System.out.print("新资源名称(留空不修改)：");
-            final String newName = scanner.nextLine();
-            System.out.print("新资源类型(留空不修改)：");
-            final String newType = scanner.nextLine();
-            System.out.print("新位置(留空不修改)：");
-            final String newLoc = scanner.nextLine();
-            System.out.println("状态：1-可预约  2-占用  3-停用；直接回车不修改");
-            System.out.print("请输入状态选项：");
-            final String statusInput = scanner.nextLine();
-            Integer statusOpt = null;
-            if (!statusInput.isBlank()) {
-              statusOpt = Integer.parseInt(statusInput);
-            }
-            System.out.print("新描述(留空不修改)：");
-            final String newDesc = scanner.nextLine();
-
-            Result<Void> updateResult = resourceService.updateResource(
-                loginAdmin.getRole(), editId, newName, newType, newLoc, statusOpt, newDesc
-            );
-            System.out.println(updateResult.getMsg());
+            modifySource(scanner, loginAdmin);
             break;
-            }
-          // 4 删除资源
           case 4:
-            {
-            scanner.nextLine();
-            System.out.print("请输入要删除的资源ID：");
-            final String delId = scanner.nextLine();
-            Result<Void> delRes = resourceService.deleteResource(loginAdmin.getRole(), delId);
-            System.out.println(delRes.getMsg());
+            deleteResource(scanner, loginAdmin);
             break;
-            }
-          // 5 模糊查询资源
           case 5:
-            {
-            scanner.nextLine();
-            System.out.print("请输入查询关键词：");
-            final String keyword = scanner.nextLine();
-            Result<List<CampusResource>> queryRes = resourceService.queryResourceByKeyword(keyword);
-            if (queryRes.isSuccess()) {
-              List<CampusResource> list = queryRes.getData();
-              if (list.isEmpty()) {
-                System.out.println("没有匹配的资源");
-              } else {
-                list.forEach(System.out::println);
-              }
-            }
+            queryResByKeyWord(scanner);
             break;
-            }
-          // 6 查询全部预约记录
           case 6:
-            {
-            Result<List<ReserveRecord>> allReserve
-                = reserveRecordService.queryAllReserve(loginAdmin.getRole());
-            if (allReserve.isSuccess()) {
-              List<ReserveRecord> list = allReserve.getData();
-              if (list.isEmpty()) {
-                System.out.println("暂无预约记录");
-              } else {
-                list.forEach(System.out::println);
-              }
-            } else {
-              System.out.println(allReserve.getMsg());
-            }
+            queryAllReserveRecord(loginAdmin);
             break;
-            }
-          // 7 审核通过
           case 7:
-            {
-            scanner.nextLine();
-            System.out.print("输入待审核预约记录ID：");
-            final String recordId = scanner.nextLine();
-            Result<Void> passRes = reserveRecordService.auditPass(loginAdmin.getRole(), recordId);
-            System.out.println(passRes.getMsg());
+            acrossReserveRecord(scanner, loginAdmin);
             break;
-            }
-          // 8 审核驳回
           case 8:
-            {
-            scanner.nextLine();
-            System.out.print("输入待审核预约记录ID：");
-            final String recordId = scanner.nextLine();
-            Result<Void> rejectRes =
-                reserveRecordService.auditReject(loginAdmin.getRole(), recordId);
-            System.out.println(rejectRes.getMsg());
+            rejectReserveRecord(scanner, loginAdmin);
             break;
-            }
+          case 9:
+            queryPendingReserveRecord(loginAdmin);
+            break;
           case 0:
             run = false;
             System.out.println("返回主菜单");
@@ -199,6 +92,150 @@ public class AdminView {
       } catch (BusinessException e) {
         System.out.println("【业务提示】" + e.getMessage());
       }
+    }
+  }
+
+  public void showAdminMenu() {
+    System.out.println("\n--------管理员操作菜单--------");
+    System.out.println("1 新增校园资源");
+    System.out.println("2 查询全部资源");
+    System.out.println("3 修改资源");
+    System.out.println("4 删除资源");
+    System.out.println("5 根据名称模糊查询资源");
+    System.out.println("6 查询全部预约记录");
+    System.out.println("7 预约审核【通过】");
+    System.out.println("8 预约审核【驳回】");
+    System.out.println("9 查询全部待审核预约");
+    System.out.println("0 返回上层主菜单");
+    System.out.print("请输入选择：");
+  }
+
+  public void rejectReserveRecord(Scanner scanner, User loginAdmin) {
+    scanner.nextLine();
+    System.out.print("输入待审核预约记录ID：");
+    final String recordId = scanner.nextLine();
+    System.out.print("请输入驳回原因：");
+    final String rejectReason = scanner.nextLine();
+    Result<Void> rejectRes =
+        reserveRecordService.auditReject(loginAdmin.getRole(), recordId, rejectReason);
+    System.out.println(rejectRes.getMsg());
+  }
+
+  public void acrossReserveRecord(Scanner scanner, User loginAdmin) {
+    scanner.nextLine();
+    System.out.print("输入待审核预约记录ID：");
+    final String recordId = scanner.nextLine();
+    Result<Void> passRes = reserveRecordService.auditPass(loginAdmin.getRole(), recordId);
+    System.out.println(passRes.getMsg());
+  }
+
+  public void queryAllReserveRecord(User loginAdmin) {
+    Result<List<ReserveRecord>> allReserve
+        = reserveRecordService.queryAllReserve(loginAdmin.getRole());
+    if (allReserve.isSuccess()) {
+      List<ReserveRecord> list = allReserve.getData();
+      if (list.isEmpty()) {
+        System.out.println("暂无预约记录");
+      } else {
+        list.forEach(System.out::println);
+      }
+    } else {
+      System.out.println(allReserve.getMsg());
+    }
+  }
+
+  public void queryResByKeyWord(Scanner scanner) {
+    scanner.nextLine();
+    System.out.print("请输入查询关键词：");
+    final String keyword = scanner.nextLine();
+    Result<List<CampusResource>> queryRes = resourceService.queryResourceByKeyword(keyword);
+    if (queryRes.isSuccess()) {
+      List<CampusResource> list = queryRes.getData();
+      if (list.isEmpty()) {
+        System.out.println("没有匹配的资源");
+      } else {
+        list.forEach(System.out::println);
+      }
+    }
+  }
+
+  public void deleteResource(Scanner scanner, User loginAdmin) {
+    scanner.nextLine();
+    System.out.print("请输入要删除的资源ID：");
+    final String delId = scanner.nextLine();
+    Result<Void> delRes = resourceService.deleteResource(loginAdmin.getRole(), delId);
+    System.out.println(delRes.getMsg());
+  }
+
+  public void modifySource(Scanner scanner, User loginAdmin) {
+    scanner.nextLine();
+    System.out.print("请输入要修改的资源ID：");
+    final String editId = scanner.nextLine();
+
+    System.out.print("新资源名称(留空不修改)：");
+    final String newName = scanner.nextLine();
+    System.out.print("新资源类型(留空不修改)：");
+    final String newType = scanner.nextLine();
+    System.out.print("新位置(留空不修改)：");
+    final String newLoc = scanner.nextLine();
+    System.out.println("状态：1-可预约  2-占用  3-停用；直接回车不修改");
+    System.out.print("请输入状态选项：");
+    final String statusInput = scanner.nextLine();
+    Integer statusOpt = null;
+    if (!statusInput.isBlank()) {
+      statusOpt = Integer.parseInt(statusInput);
+    }
+    System.out.print("新描述(留空不修改)：");
+    final String newDesc = scanner.nextLine();
+
+    Result<Void> updateResult = resourceService.updateResource(
+        loginAdmin.getRole(), editId, newName, newType, newLoc, statusOpt, newDesc
+    );
+    System.out.println(updateResult.getMsg());
+  }
+
+  public void queryAllSource(User loginAdmin) {
+    Result<List<CampusResource>> res
+        = resourceService.queryAllResource(loginAdmin.getRole());
+    if (res.isSuccess()) {
+      List<CampusResource> list = res.getData();
+      if (list.isEmpty()) {
+        System.out.println("暂无资源数据");
+      } else {
+        list.forEach(System.out::println);
+      }
+    } else {
+      System.out.println(res.getMsg());
+    }
+  }
+
+  public void addResource(Scanner scanner, User loginAdmin) {
+    scanner.nextLine();
+    System.out.print("请输入资源名称：");
+    final String name = scanner.next();
+    scanner.nextLine();
+    System.out.print("请输入资源类型(教室/实验室/设备/场地)：");
+    final String type = scanner.nextLine();
+    System.out.print("请输入位置：");
+    final String location = scanner.nextLine();
+    System.out.print("请输入描述：");
+    final String desc = scanner.nextLine();
+    Result<Void> res = resourceService
+        .addResource(loginAdmin.getRole(), name, type, location, desc);
+    System.out.println(res.getMsg());
+  }
+
+  private void queryPendingReserveRecord(User loginAdmin){
+    Result<List<ReserveRecord>> res = reserveRecordService.queryPendingReserve(loginAdmin.getRole());
+    if(res.isSuccess()){
+      List<ReserveRecord> list = res.getData();
+      if(list.isEmpty()){
+        System.out.println("暂无待审核预约");
+      }else{
+        list.forEach(System.out::println);
+      }
+    }else{
+      System.out.println(res.getMsg());
     }
   }
 }

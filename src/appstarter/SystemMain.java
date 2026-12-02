@@ -1,8 +1,5 @@
 package appstarter;
 
-import dao.ReserveRecordDao;
-import dao.ResourceDao;
-import dao.UserDao;
 import java.util.Scanner;
 import service.ReserveRecordService;
 import service.ResourceService;
@@ -21,29 +18,14 @@ public class SystemMain {
    */
 
   public static void main(String[] args) {
-
-    UserDao userDao = new UserDao();
-    ResourceDao resourceDao = new ResourceDao();
-    ReserveRecordDao reserveRecordDao = new ReserveRecordDao();
-
     UserService userService = new UserService();
     ResourceService resourceService = new ResourceService();
     ReserveRecordService reserveRecordService = new ReserveRecordService();
-
     Scanner scanner = new Scanner(System.in);
-
-    // 管理员视图
     AdminView adminView = new AdminView(resourceService, reserveRecordService);
-
-    // 学生视图
     StudentView studentView = new StudentView(resourceService, reserveRecordService);
-
-    // 主视图
     MainView mainView = new MainView(userService, adminView, studentView, scanner);
-
     mainView.start();
-
-    // 程序结束关闭扫描器
     scanner.close();
   }
 }

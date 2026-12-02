@@ -44,7 +44,7 @@ class ReserveRecordServiceTest {
     LocalDateTime newEnd = LocalDateTime.of(2026,11,27,9,30);
     Result<ReserveRecord> result = service.submitApply("stu02", "R001", newStart, newEnd, "冲突场景测试");
 
-    // ✅ 不是抛异常！判断返回结果isSuccess为false
+    // 判断返回结果isSuccess为false
     assertFalse(result.isSuccess());
     assertTrue(result.getMsg().contains("预约时间段与已通过预约发生冲突"));
   }

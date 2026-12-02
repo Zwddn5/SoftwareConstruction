@@ -239,7 +239,7 @@ public class FileUtil {
           continue;
         }
         String[] parts = line.split(",");
-        if (parts.length != 8) {
+        if (parts.length != 10) {
           continue;
         }
         ReserveRecord record = new ReserveRecord();
@@ -251,6 +251,18 @@ public class FileUtil {
         record.setReserveEndTime(LocalDateTime.parse(parts[5], DATE_TIME_FORMATTER));
         record.setStatus(ReserveStatus.valueOf(parts[6]));
         record.setRemark(parts[7]);
+        // 处理auditTime NULL标记
+        if(!"NULL".equals(parts[8])){
+          record.setAuditTime(LocalDateTime.parse(parts[8], DATE_TIME_FORMATTER));
+        }else{
+          record.setAuditTime(null);
+        }
+        // 处理rejectReason NULL标记
+        if(!"NULL".equals(parts[9])){
+          record.setRejectReason(parts[9]);
+        }else{
+          record.setRejectReason(null);
+        }
         list.add(record);
       }
     } catch (Exception e) {
@@ -270,7 +282,10 @@ public class FileUtil {
     try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(RESERVE_FILE),
         StandardCharsets.UTF_8)) {
       for (ReserveRecord r : list) {
-        String line = String.format("%s,%s,%s,%s,%s,%s,%s,%s",
+        String auditTimeStr = r.getAuditTime() == null ? "NULL" : r.getAuditTime().format(DATE_TIME_FORMATTER);
+        String rejectReasonStr = r.getRejectReason() == null ? "NULL" : r.getRejectReason();
+
+        String line = String.format("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
             r.getRecordId(),
             r.getResourceId(),
             r.getApplicantUsername(),
@@ -278,7 +293,9 @@ public class FileUtil {
             r.getReserveStartTime().format(DATE_TIME_FORMATTER),
             r.getReserveEndTime().format(DATE_TIME_FORMATTER),
             r.getStatus().name(),
-            r.getRemark()
+            r.getRemark(),
+            rejectReasonStr,
+            auditTimeStr
         );
         bw.write(line);
         bw.newLine();
