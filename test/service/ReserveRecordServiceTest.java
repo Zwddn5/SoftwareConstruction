@@ -32,16 +32,16 @@ class ReserveRecordServiceTest {
     oldRecord.setResourceId("R001");
     oldRecord.setApplicantUsername("stu01");
     oldRecord.setStatus(ReserveStatus.PASS);
-    oldRecord.setReserveStartTime(LocalDateTime.of(2026,11,27,8,0));
-    oldRecord.setReserveEndTime(LocalDateTime.of(2026,11,27,9,0));
+    oldRecord.setReserveStartTime(LocalDateTime.of(2026,12,27,8,0));
+    oldRecord.setReserveEndTime(LocalDateTime.of(2026,12,27,9,0));
     mockRecordDao.saveAll(List.of(oldRecord));
 
     // 2. 外部注入Mock，创建service
     ReserveRecordService service = new ReserveRecordService(mockRecordDao, mockResourceDao);
 
     // 3. stu02提交重叠时间段预约 8:30‑9:30，预期返回失败Result
-    LocalDateTime newStart = LocalDateTime.of(2026,11,27,8,30);
-    LocalDateTime newEnd = LocalDateTime.of(2026,11,27,9,30);
+    LocalDateTime newStart = LocalDateTime.of(2026,12,27,8,30);
+    LocalDateTime newEnd = LocalDateTime.of(2026,12,27,9,30);
     Result<ReserveRecord> result = service.submitApply("stu02", "R001", newStart, newEnd, "冲突场景测试");
 
     // 判断返回结果isSuccess为false

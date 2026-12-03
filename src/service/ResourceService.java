@@ -1,6 +1,7 @@
 package service;
 
-import dao.ResourceDao;
+import dao.DaoFactory;
+import dao.ResourceDaoInterface;
 import entity.CampusResource;
 import entity.ResourceStatus;
 import exception.ParamEmptyException;
@@ -16,14 +17,22 @@ import result.Result;
  * 资源管理类.
  */
 public class ResourceService {
-  private final ResourceDao resourceDao;
+  private static final ResourceService INSTANCE = new ResourceService();
+  private final ResourceDaoInterface resourceDao;
 
   /**
    * 构造函数.
    */
 
-  public ResourceService() {
-    this.resourceDao = new ResourceDao();
+  private ResourceService() {
+    this.resourceDao = DaoFactory.getResourceDao();
+  }
+
+  /**
+   * @return 服务实例.
+   */
+  public static ResourceService getInstance() {
+    return INSTANCE;
   }
 
   /**

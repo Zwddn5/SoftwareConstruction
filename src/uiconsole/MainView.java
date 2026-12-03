@@ -10,6 +10,7 @@ import service.UserService;
  * 主菜单，实现登录和注册功能，根据登录角色的不同展示不同的界面.
  */
 
+@SuppressWarnings("JavaPrintToLogpoint")
 public class MainView {
 
   private final UserService userService;
@@ -61,7 +62,7 @@ public class MainView {
 
         case 2:
           try {
-            resigster();
+            resister();
           } catch (BusinessException e) {
             System.out.println("【业务提示】" + e.getMessage());
           }
@@ -86,7 +87,7 @@ public class MainView {
     System.out.print("请输入你的选择：");
   }
 
-  public void resigster() {
+  public void resister() {
     scanner.nextLine();
     System.out.println("==== 用户注册 ====");
     System.out.print("请输入用户名：");

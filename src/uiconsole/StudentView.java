@@ -17,6 +17,7 @@ import service.ResourceService;
  * 学生登录之后的界面.
  */
 
+@SuppressWarnings("JavaPrintToLogpoint")
 public class StudentView {
   private static final DateTimeFormatter FORMATTER
       = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");

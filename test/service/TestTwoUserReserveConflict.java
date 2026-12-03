@@ -13,12 +13,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+@SuppressWarnings("JavaPrintToLogpoint")
 public class TestTwoUserReserveConflict {
   public static void main(String[] args) {
-    ReserveRecordDao reserveRecordDao = new ReserveRecordDao();
-    ResourceDao resourceDao = new ResourceDao();
-    UserDao userDao = new UserDao();
-    ReserveRecordService reserveRecordService = new ReserveRecordService();
+    ReserveRecordDao reserveRecordDao = ReserveRecordDao.getInstance();
+    ResourceDao resourceDao = ResourceDao.getInstance();
+    UserDao userDao = UserDao.getInstance();
+    ReserveRecordService reserveRecordService = ReserveRecordService.getInstance();
 
     List<User> allUsers = userDao.findAll();
     Optional<User> optStu1 = allUsers.stream()
@@ -45,10 +46,10 @@ public class TestTwoUserReserveConflict {
 
     String targetResId = "R9C8CD1"; // 换成你自己可用资源ID
 
-    LocalDateTime stu1Start = LocalDateTime.of(2026,11,26,9,0);
-    LocalDateTime stu1End = LocalDateTime.of(2026,11,26,11,0);
-    LocalDateTime stu2Start = LocalDateTime.of(2026,11,26,10,0);
-    LocalDateTime stu2End = LocalDateTime.of(2026,11,26,12,0);
+    LocalDateTime stu1Start = LocalDateTime.of(2026,12,26,9,0);
+    LocalDateTime stu1End = LocalDateTime.of(2026,12,26,11,0);
+    LocalDateTime stu2Start = LocalDateTime.of(2026,12,26,10,0);
+    LocalDateTime stu2End = LocalDateTime.of(2026,12,26,12,0);
 
     Result<ReserveRecord> res1 = reserveRecordService.submitApply(
         stu01.getUsername(),
@@ -82,8 +83,8 @@ public class TestTwoUserReserveConflict {
 
     // =========【重点修复】重新new DAO和Service！强制从txt重读数据！=========
     System.out.println(">>> 重新加载DAO，读取最新文件数据");
-    reserveRecordDao = new ReserveRecordDao();
-    reserveRecordService = new ReserveRecordService();
+    reserveRecordDao = ReserveRecordDao.getInstance();
+    reserveRecordService = ReserveRecordService.getInstance();
 
     Result<ReserveRecord> res2 = reserveRecordService.submitApply(
         stu02.getUsername(),

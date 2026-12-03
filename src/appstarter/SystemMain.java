@@ -18,9 +18,9 @@ public class SystemMain {
    */
 
   public static void main(String[] args) {
-    UserService userService = new UserService();
-    ResourceService resourceService = new ResourceService();
-    ReserveRecordService reserveRecordService = new ReserveRecordService();
+    UserService userService = UserService.getInstance();
+    ResourceService resourceService = ResourceService.getInstance();
+    ReserveRecordService reserveRecordService = ReserveRecordService.getInstance();
     Scanner scanner = new Scanner(System.in);
     AdminView adminView = new AdminView(resourceService, reserveRecordService);
     StudentView studentView = new StudentView(resourceService, reserveRecordService);

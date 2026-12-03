@@ -251,17 +251,17 @@ public class FileUtil {
         record.setReserveEndTime(LocalDateTime.parse(parts[5], DATE_TIME_FORMATTER));
         record.setStatus(ReserveStatus.valueOf(parts[6]));
         record.setRemark(parts[7]);
-        // 处理auditTime NULL标记
-        if(!"NULL".equals(parts[8])){
-          record.setAuditTime(LocalDateTime.parse(parts[8], DATE_TIME_FORMATTER));
-        }else{
-          record.setAuditTime(null);
-        }
         // 处理rejectReason NULL标记
-        if(!"NULL".equals(parts[9])){
-          record.setRejectReason(parts[9]);
+        if(!"NULL".equals(parts[8])){
+          record.setRejectReason(parts[8]);
         }else{
           record.setRejectReason(null);
+        }
+        // 处理auditTime NULL标记
+        if(!"NULL".equals(parts[9])){
+          record.setAuditTime(LocalDateTime.parse(parts[9], DATE_TIME_FORMATTER));
+        }else{
+          record.setAuditTime(null);
         }
         list.add(record);
       }

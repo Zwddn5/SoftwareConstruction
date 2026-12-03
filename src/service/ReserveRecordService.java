@@ -1,7 +1,6 @@
 package service;
 
-import dao.ReserveRecordDao;
-import dao.ResourceDao;
+import dao.*;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.ReserveStatus;
@@ -19,17 +18,24 @@ import result.Result;
  */
 
 public class ReserveRecordService {
-
-  private final ReserveRecordDao reserveRecordDao;
-  private final ResourceDao resourceDao;
+  private static final ReserveRecordService INSTANCE = new ReserveRecordService();
+  private final ReserveRecordDaoInterface reserveRecordDao;
+  private final ResourceDaoInterface resourceDao;
 
   /**
    * 构造函数.
    */
 
-  public ReserveRecordService() {
-    this.reserveRecordDao = new ReserveRecordDao();
-    this.resourceDao = new ResourceDao();
+  private ReserveRecordService() {
+    this.reserveRecordDao = DaoFactory.getReserveRecordDao();
+    this.resourceDao = DaoFactory.getResourceDao();
+  }
+
+  /**
+   * @return 服务实例.
+   */
+  public static ReserveRecordService getInstance() {
+    return INSTANCE;
   }
 
   /**
@@ -38,7 +44,7 @@ public class ReserveRecordService {
    * @param reserveRecordDao 预约记录数据访问对象.
    * @param resourceDao 资源数据访问对象.
    */
-  public ReserveRecordService(ReserveRecordDao reserveRecordDao, ResourceDao resourceDao) {
+  public ReserveRecordService(ReserveRecordDaoInterface reserveRecordDao, ResourceDaoInterface resourceDao) {
     this.reserveRecordDao = reserveRecordDao;
     this.resourceDao = resourceDao;
   }

@@ -1,6 +1,7 @@
 package service;
 
-import dao.UserDao;
+import dao.DaoFactory;
+import dao.UserDaoInterface;
 import entity.User;
 import exception.ParamEmptyException;
 import exception.PasswordWrongException;
@@ -15,14 +16,22 @@ import result.Result;
  */
 
 public class UserService {
-  private final UserDao userDao;
+  private static final UserService INSTANCE = new UserService();
+  private final UserDaoInterface userDao;
 
   /**
    * 构造方法.
    */
 
-  public UserService() {
-    this.userDao = new UserDao();
+  private UserService() {
+    this.userDao = DaoFactory.getUserDao();
+  }
+
+  /**
+   * @return 服务实例.
+   */
+  public static UserService getInstance() {
+    return INSTANCE;
   }
 
   /**
