@@ -1,4 +1,4 @@
-package entity;
+package enums;
 
 /**
  * 预约状态枚举类.

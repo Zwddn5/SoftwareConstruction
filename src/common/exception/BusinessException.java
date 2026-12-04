@@ -1,4 +1,4 @@
-package exception;
+package common.exception;
 
 /**
  * 业务异常.

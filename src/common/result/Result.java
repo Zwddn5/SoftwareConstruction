@@ -1,4 +1,4 @@
-package result;
+package common.result;
 
 /**
  * 用来统一返回的类型.

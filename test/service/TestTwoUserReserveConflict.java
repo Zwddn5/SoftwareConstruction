@@ -5,9 +5,9 @@ import dao.ResourceDao;
 import dao.UserDao;
 import entity.CampusResource;
 import entity.ReserveRecord;
-import entity.ReserveStatus;
+import enums.ReserveStatus;
 import entity.User;
-import result.Result;
+import common.result.Result;
 
 import java.time.LocalDateTime;
 import java.util.List;

@@ -1,4 +1,4 @@
-package exception;
+package common.exception;
 
 /**
  * 资源未找到异常.

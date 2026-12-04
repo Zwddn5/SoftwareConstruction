@@ -1,4 +1,4 @@
-package exception;
+package common.exception;
 
 /**
  * 密码错误异常.

@@ -1,4 +1,4 @@
-package entity;
+package enums;
 
 /**
  * 资源状态枚举类.

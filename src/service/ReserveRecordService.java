@@ -1,17 +1,19 @@
 package service;
 
-import dao.*;
+import common.exception.BusinessException;
+import common.exception.PermissionDeniedException;
+import common.result.Result;
+import dao.DaoFactory;
+import dao.ReserveRecordDaoInterface;
+import dao.ResourceDaoInterface;
 import entity.CampusResource;
 import entity.ReserveRecord;
-import entity.ReserveStatus;
-import entity.ResourceStatus;
-import exception.BusinessException;
-import exception.PermissionDeniedException;
+import enums.ReserveStatus;
+import enums.ResourceStatus;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import result.Result;
 
 /**
  * 预约记录服务类.
@@ -32,21 +34,24 @@ public class ReserveRecordService {
   }
 
   /**
+   * 测试用的构造函数.
+   *
+   * @param reserveRecordDao 预约记录数据访问对象.
+   * @param resourceDao      资源数据访问对象.
+   */
+  public ReserveRecordService(ReserveRecordDaoInterface reserveRecordDao,
+                              ResourceDaoInterface resourceDao) {
+    this.reserveRecordDao = reserveRecordDao;
+    this.resourceDao = resourceDao;
+  }
+
+  /**
+   * 获取服务实例.
+   *
    * @return 服务实例.
    */
   public static ReserveRecordService getInstance() {
     return INSTANCE;
-  }
-
-  /**
-   * 测试用的构造函数.
-   *
-   * @param reserveRecordDao 预约记录数据访问对象.
-   * @param resourceDao 资源数据访问对象.
-   */
-  public ReserveRecordService(ReserveRecordDaoInterface reserveRecordDao, ResourceDaoInterface resourceDao) {
-    this.reserveRecordDao = reserveRecordDao;
-    this.resourceDao = resourceDao;
   }
 
   /**
@@ -74,11 +79,9 @@ public class ReserveRecordService {
       return Result.fail("预约资源不存在");
     }
     CampusResource resource = optRes.get();
-
     if (!ResourceStatus.AVAILABLE.equals(resource.getStatus())) {
       return Result.fail("该资源不可预约（占用/停用）");
     }
-
     if (start.isAfter(end)) {
       return Result.fail("预约开始时间不能晚于结束时间");
     }
@@ -102,16 +105,8 @@ public class ReserveRecordService {
     }
     // 构造预约记录，状态默认PENDING待审核
     String recordId = "RE" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-    ReserveRecord record = new ReserveRecord();
-    record.setRecordId(recordId);
-    record.setResourceId(resId);
-    record.setApplicantUsername(applicantUsername);
-    record.setApplyTime(LocalDateTime.now());
-    record.setReserveStartTime(start);
-    record.setReserveEndTime(end);
-    record.setStatus(ReserveStatus.PENDING);
-    record.setRemark(remark);
-
+    ReserveRecord record = new ReserveRecord(recordId, resId, applicantUsername,
+        LocalDateTime.now(), start, end, ReserveStatus.PENDING, remark, null, null);
     reserveList.add(record);
     reserveRecordDao.saveAll(reserveList);
     return Result.success("预约申请提交成功，等待管理员审核", record);
@@ -233,7 +228,7 @@ public class ReserveRecordService {
         .filter(r -> r.getId().equals(rec.getResourceId()))
         .findFirst();
     if (optRes.isPresent()) {
-      optRes.get().setStatus(entity.ResourceStatus.OCCUPIED);
+      optRes.get().setStatus(ResourceStatus.OCCUPIED);
       resourceDao.saveAll(resourceList);
     }
     reserveRecordDao.saveAll(reserveList);

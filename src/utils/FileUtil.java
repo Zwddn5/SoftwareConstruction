@@ -2,9 +2,9 @@ package utils;
 
 import entity.CampusResource;
 import entity.ReserveRecord;
-import entity.ReserveStatus;
-import entity.ResourceStatus;
 import entity.User;
+import enums.ReserveStatus;
+import enums.ResourceStatus;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -252,15 +252,15 @@ public class FileUtil {
         record.setStatus(ReserveStatus.valueOf(parts[6]));
         record.setRemark(parts[7]);
         // 处理rejectReason NULL标记
-        if(!"NULL".equals(parts[8])){
+        if (!"NULL".equals(parts[8])) {
           record.setRejectReason(parts[8]);
-        }else{
+        } else {
           record.setRejectReason(null);
         }
         // 处理auditTime NULL标记
-        if(!"NULL".equals(parts[9])){
+        if (!"NULL".equals(parts[9])) {
           record.setAuditTime(LocalDateTime.parse(parts[9], DATE_TIME_FORMATTER));
-        }else{
+        } else {
           record.setAuditTime(null);
         }
         list.add(record);
@@ -282,8 +282,10 @@ public class FileUtil {
     try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(RESERVE_FILE),
         StandardCharsets.UTF_8)) {
       for (ReserveRecord r : list) {
-        String auditTimeStr = r.getAuditTime() == null ? "NULL" : r.getAuditTime().format(DATE_TIME_FORMATTER);
-        String rejectReasonStr = r.getRejectReason() == null ? "NULL" : r.getRejectReason();
+        String auditTimeStr = r.getAuditTime()
+            == null ? "NULL" : r.getAuditTime().format(DATE_TIME_FORMATTER);
+        String rejectReasonStr = r.getRejectReason()
+            == null ? "NULL" : r.getRejectReason();
 
         String line = String.format("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
             r.getRecordId(),

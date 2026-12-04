@@ -1,5 +1,7 @@
 package entity;
 
+import enums.ResourceStatus;
+
 /**
  * 资源类.
  */

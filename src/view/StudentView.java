@@ -1,17 +1,17 @@
-package uiconsole;
+package view;
 
+import common.exception.BusinessException;
+import common.result.Result;
+import controller.ReserveController;
+import controller.ResourceController;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.User;
-import exception.BusinessException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
-import result.Result;
-import service.ReserveRecordService;
-import service.ResourceService;
 
 /**
  * 学生登录之后的界面.
@@ -21,25 +21,25 @@ import service.ResourceService;
 public class StudentView {
   private static final DateTimeFormatter FORMATTER
       = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-  private final ResourceService resourceService;
-  private final ReserveRecordService reserveRecordService;
+  private final ResourceController resourceController;
+  private final ReserveController reserveController;
 
   /**
    * 构造方法.
    *
-   * @param resourceService 资源服务对象，用来操作资源.
-   * @param reserveRecordService 预约服务对象，用来操作预约记录.
+   * @param resourceController 资源控制器对象，用来操作资源.
+   * @param reserveController  预约控制器对象，用来操作预约记录.
    */
 
-  public StudentView(ResourceService resourceService, ReserveRecordService reserveRecordService) {
-    this.resourceService = resourceService;
-    this.reserveRecordService = reserveRecordService;
+  public StudentView(ResourceController resourceController, ReserveController reserveController) {
+    this.resourceController = resourceController;
+    this.reserveController = reserveController;
   }
 
   /**
    * 展示学生菜单.
    *
-   * @param scanner 用于从控制台读取用户输入的Scanner对象.
+   * @param scanner      用于从控制台读取用户输入的Scanner对象.
    * @param loginStudent 登录的学生对象.
    */
 
@@ -58,17 +58,17 @@ public class StudentView {
       try {
         switch (opt) {
           case 1:
-              queryAvailableRes();
-              break;
+            queryAvailableRes();
+            break;
           case 2:
-              resReserveRecordApplication(scanner, loginStudent);
-              break;
+            resReserveRecordApplication(scanner, loginStudent);
+            break;
           case 3:
-              queryMyReserveRecord(loginStudent);
-              break;
+            queryMyReserveRecord(loginStudent);
+            break;
           case 4:
-              cancelMyReserveRecord(scanner, loginStudent);
-              break;
+            cancelMyReserveRecord(scanner, loginStudent);
+            break;
           case 0:
             run = false;
             System.out.println("返回主菜单");
@@ -82,6 +82,9 @@ public class StudentView {
     }
   }
 
+  /**
+   * 控制台输出学生菜单.
+   */
   public void showStuMenu() {
     System.out.println("\n--------学生操作菜单--------");
     System.out.println("1 查询可预约资源");
@@ -92,17 +95,28 @@ public class StudentView {
     System.out.print("请输入选择：");
   }
 
+  /**
+   * 取消我的预约记录.
+   *
+   * @param scanner      用于从控制台读取用户输入的Scanner对象.
+   * @param loginStudent 登录的学生对象.
+   */
   public void cancelMyReserveRecord(Scanner scanner, User loginStudent) {
     scanner.nextLine();
     System.out.print("请输入需要取消的预约记录ID：");
     final String recordId = scanner.nextLine();
-    Result<Void> cancelRes = reserveRecordService
+    Result<Void> cancelRes = reserveController
         .cancelReserve(loginStudent.getUsername(), recordId);
     System.out.println(cancelRes.getMsg());
   }
 
+  /**
+   * 查询我的预约记录.
+   *
+   * @param loginStudent 登录的学生对象.
+   */
   public void queryMyReserveRecord(User loginStudent) {
-    Result<List<ReserveRecord>> myRes = reserveRecordService
+    Result<List<ReserveRecord>> myRes = reserveController
         .queryMyReserve(loginStudent.getUsername());
     if (myRes.isSuccess()) {
       List<ReserveRecord> list = myRes.getData();
@@ -114,6 +128,12 @@ public class StudentView {
     }
   }
 
+  /**
+   * 提交资源预约申请.
+   *
+   * @param scanner      用于从控制台读取用户输入的Scanner对象.
+   * @param loginStudent 登录的学生对象.
+   */
   public void resReserveRecordApplication(Scanner scanner, User loginStudent) {
     scanner.nextLine();
     System.out.print("请输入要预约的资源ID：");
@@ -141,18 +161,21 @@ public class StudentView {
       return;
     }
 
-    Result<ReserveRecord> applyResult = reserveRecordService.submitApply(
+    Result<ReserveRecord> applyResult = reserveController.submitApply(
         loginStudent.getUsername(),
         resId,
-        start,
-        end,
+        start.toString(),
+        end.toString(),
         remark
     );
     System.out.println(applyResult.getMsg());
   }
 
+  /**
+   * 查询可预约资源.
+   */
   public void queryAvailableRes() {
-    Result<List<CampusResource>> res = resourceService.queryAvailableResources();
+    Result<List<CampusResource>> res = resourceController.queryAvailableResources();
     if (res.isSuccess()) {
       List<CampusResource> list = res.getData();
       if (list.isEmpty()) {

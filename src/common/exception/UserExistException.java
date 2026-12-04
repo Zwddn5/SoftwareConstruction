@@ -1,4 +1,4 @@
-package exception;
+package common.exception;
 
 /**
  * 用户已存在异常.

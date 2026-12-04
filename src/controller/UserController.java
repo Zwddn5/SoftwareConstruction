@@ -1,0 +1,69 @@
+package controller;
+
+import common.exception.BusinessException;
+import common.result.Result;
+import entity.User;
+import service.UserService;
+
+/**
+ * 用户控制器，负责接收视图层参数、做简单校验、调用用户服务.
+ */
+public class UserController {
+  private final UserService userService;
+
+  /**
+   * 构造方法.
+   */
+  public UserController() {
+    this.userService = UserService.getInstance();
+  }
+
+  /**
+   * 登录.
+   *
+   * @param username 用户名
+   * @param password 密码
+   * @return 登录结果
+   */
+  public Result<User> login(String username, String password) {
+    if (username == null || username.isBlank()) {
+      return Result.fail("用户名不能为空");
+    }
+    if (password == null || password.isBlank()) {
+      return Result.fail("密码不能为空");
+    }
+    try {
+      return userService.doLogin(username, password);
+    } catch (BusinessException e) {
+      return Result.fail(e.getMessage());
+    }
+  }
+
+  /**
+   * 注册.
+   *
+   * @param username 用户名
+   * @param password 密码
+   * @return 注册结果
+   */
+  public Result<Void> register(String username, String password) {
+    if (username == null || username.isBlank()) {
+      return Result.fail("用户名不能为空");
+    }
+    if (password == null || password.isBlank()) {
+      return Result.fail("密码不能为空");
+    }
+    try {
+      return userService.doRegister(username, password);
+    } catch (BusinessException e) {
+      return Result.fail(e.getMessage());
+    }
+  }
+
+  /**
+   * 判断是否为管理员（视图路由用，避免 View 里写业务判断）.
+   */
+  public boolean isAdmin(User user) {
+    return user != null && "admin".equals(user.getRole());
+  }
+}

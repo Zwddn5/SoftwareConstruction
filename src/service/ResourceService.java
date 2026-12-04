@@ -1,17 +1,17 @@
 package service;
 
+import common.exception.ParamEmptyException;
+import common.exception.PermissionDeniedException;
+import common.result.Result;
 import dao.DaoFactory;
 import dao.ResourceDaoInterface;
 import entity.CampusResource;
-import entity.ResourceStatus;
-import exception.ParamEmptyException;
-import exception.PermissionDeniedException;
+import enums.ResourceStatus;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import result.Result;
 
 /**
  * 资源管理类.
@@ -29,6 +29,8 @@ public class ResourceService {
   }
 
   /**
+   * 获取服务实例.
+   *
    * @return 服务实例.
    */
   public static ResourceService getInstance() {
@@ -56,14 +58,8 @@ public class ResourceService {
     }
     // 生成全局唯一ID，R+UUID简化截取
     String resId = "R" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-    CampusResource resource = new CampusResource();
-    resource.setId(resId);
-    resource.setName(name);
-    resource.setType(type);
-    resource.setStatus(ResourceStatus.AVAILABLE); // 默认可预约
-    resource.setLocation(location);
-    resource.setDescription(desc);
-
+    CampusResource resource = new CampusResource(resId, name, type,
+        ResourceStatus.AVAILABLE, location, desc);
     List<CampusResource> resourceList = resourceDao.findAll();
     resourceList.add(resource);
     resourceDao.saveAll(resourceList);
@@ -104,7 +100,7 @@ public class ResourceService {
     /*
      *  boolean hasAvailable = false;
      *  for (entity.CampusResource r : resList) {
-     *     if (r.getStatus().equals(entity.ResourceStatus.AVAILABLE)) {
+     *     if (r.getStatus().equals(enums.ResourceStatus.AVAILABLE)) {
      *         System.out.println(r);
      *       hasAvailable = true;
      *    }
@@ -115,7 +111,7 @@ public class ResourceService {
      *  return result.Result.success("查询可预约资源成功");
      */
     List<CampusResource> availableList = resourceDao.findAll().stream()
-        .filter(r -> entity.ResourceStatus.AVAILABLE.equals(r.getStatus()))
+        .filter(r -> ResourceStatus.AVAILABLE.equals(r.getStatus()))
         .sorted(Comparator.comparing(CampusResource::getId))// 升序排序
         .collect(Collectors.toList());
     return Result.success("查询可预约资源成功", availableList);
@@ -202,13 +198,13 @@ public class ResourceService {
     if (statusOpt != null) {
       switch (statusOpt) {
         case 1:
-          targetResource.setStatus(entity.ResourceStatus.AVAILABLE);
+          targetResource.setStatus(ResourceStatus.AVAILABLE);
           break;
         case 2:
-          targetResource.setStatus(entity.ResourceStatus.OCCUPIED);
+          targetResource.setStatus(ResourceStatus.OCCUPIED);
           break;
         case 3:
-          targetResource.setStatus(entity.ResourceStatus.DISABLED);
+          targetResource.setStatus(ResourceStatus.DISABLED);
           break;
         default:
           // 无效，不修改

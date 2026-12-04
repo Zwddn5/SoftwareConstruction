@@ -1,4 +1,4 @@
-package exception;
+package common.exception;
 
 /**
  * 参数为空异常.

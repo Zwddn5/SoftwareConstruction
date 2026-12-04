@@ -1,15 +1,15 @@
 package service;
 
+import common.exception.ParamEmptyException;
+import common.exception.PasswordWrongException;
+import common.exception.UserExistException;
+import common.exception.UserNotFoundException;
+import common.result.Result;
 import dao.DaoFactory;
 import dao.UserDaoInterface;
 import entity.User;
-import exception.ParamEmptyException;
-import exception.PasswordWrongException;
-import exception.UserExistException;
-import exception.UserNotFoundException;
 import java.util.Date;
 import java.util.List;
-import result.Result;
 
 /**
  * 用户服务层.
@@ -28,6 +28,8 @@ public class UserService {
   }
 
   /**
+   * 获取服务实例.
+   *
    * @return 服务实例.
    */
   public static UserService getInstance() {
@@ -46,7 +48,6 @@ public class UserService {
     if (inputName.isBlank()) {
       throw new ParamEmptyException("用户名不能为空");
     }
-    // 1.先查找用户
     List<User> userList = userDao.findAll();
     User targetUser = null;
     for (User u : userList) {

@@ -1,19 +1,18 @@
-package uiconsole;
+package view;
 
+import common.exception.BusinessException;
+import common.result.Result;
+import controller.UserController;
 import entity.User;
-import exception.BusinessException;
 import java.util.Scanner;
-import result.Result;
-import service.UserService;
 
 /**
  * 主菜单，实现登录和注册功能，根据登录角色的不同展示不同的界面.
  */
 
-@SuppressWarnings("JavaPrintToLogpoint")
 public class MainView {
 
-  private final UserService userService;
+  private final UserController userController;
   private final AdminView adminView;
   private final StudentView studentView;
   private final Scanner scanner;
@@ -21,15 +20,15 @@ public class MainView {
   /**
    * 构造方法.
    *
-   * @param userService 用户服务对象，实现登录注册功能.
+   * @param userController 用户控制器对象，实现登录注册功能.
    * @param adminView 管理员视图对象，实现管理员功能.
    * @param studentView 学生视图对象，实现学生功能.
    * @param scanner 输入对象，实现用户输入.
    */
 
-  public MainView(UserService userService, AdminView adminView,
+  public MainView(UserController userController, AdminView adminView,
                   StudentView studentView, Scanner scanner) {
-    this.userService = userService;
+    this.userController = userController;
     this.adminView = adminView;
     this.studentView = studentView;
     this.scanner = scanner;
@@ -79,6 +78,9 @@ public class MainView {
     }
   }
 
+  /**
+   * 控制台输出主菜单.
+   */
   public void printMainView() {
     System.out.println("\n====校园资源预约系统====");
     System.out.println("1. 用户登录");
@@ -87,6 +89,9 @@ public class MainView {
     System.out.print("请输入你的选择：");
   }
 
+  /**
+   * 用户注册功能.
+   */
   public void resister() {
     scanner.nextLine();
     System.out.println("==== 用户注册 ====");
@@ -95,10 +100,13 @@ public class MainView {
     System.out.print("请输入密码：");
     String password = scanner.next();
 
-    Result<Void> regResult = userService.doRegister(username, password);
+    Result<Void> regResult = userController.register(username, password);
     System.out.println(regResult.getMsg());
   }
 
+  /**
+   * 用户登录功能.
+   */
   public void login() {
     scanner.nextLine();
     System.out.println("==== 用户登录 ====");
@@ -107,7 +115,7 @@ public class MainView {
     System.out.print("请输入密码：");
     String password = scanner.next();
 
-    Result<User> loginResult = userService.doLogin(username, password);
+    Result<User> loginResult = userController.login(username, password);
     User loginUser = loginResult.getData();
     System.out.println(loginResult.getMsg());
 

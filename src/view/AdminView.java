@@ -1,16 +1,14 @@
-package uiconsole;
+package view;
 
+import common.exception.BusinessException;
+import common.result.Result;
+import controller.ReserveController;
+import controller.ResourceController;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.User;
-import exception.BusinessException;
-
 import java.util.List;
 import java.util.Scanner;
-
-import result.Result;
-import service.ReserveRecordService;
-import service.ResourceService;
 
 /**
  * 管理员登录之后的界面.
@@ -18,20 +16,20 @@ import service.ResourceService;
 
 @SuppressWarnings("JavaPrintToLogpoint")
 public class AdminView {
-  private final ResourceService resourceService;
-  private final ReserveRecordService reserveRecordService;
+  private final ResourceController resourceController;
+  private final ReserveController reserveController;
 
   /**
    * 构造方法.
    *
-   * @param resourceService      资源服务对象，用来操作资源.
-   * @param reserveRecordService 预约记录服务对象，用来操作预约记录.
+   * @param resourceController 资源控制器对象，用来操作资源.
+   * @param reserveController  预约控制器对象，用来操作预约记录.
    */
 
   // 构造注入service
-  public AdminView(ResourceService resourceService, ReserveRecordService reserveRecordService) {
-    this.resourceService = resourceService;
-    this.reserveRecordService = reserveRecordService;
+  public AdminView(ResourceController resourceController, ReserveController reserveController) {
+    this.resourceController = resourceController;
+    this.reserveController = reserveController;
   }
 
   /**
@@ -95,6 +93,9 @@ public class AdminView {
     }
   }
 
+  /**
+   * 控制台显示管理员菜单.
+   */
   public void showAdminMenu() {
     System.out.println("\n--------管理员操作菜单--------");
     System.out.println("1 新增校园资源");
@@ -110,6 +111,12 @@ public class AdminView {
     System.out.print("请输入选择：");
   }
 
+  /**
+   * 预约审核【驳回】.
+   *
+   * @param scanner    用于从控制台读取用户输入的Scanner对象.
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void rejectReserveRecord(Scanner scanner, User loginAdmin) {
     scanner.nextLine();
     System.out.print("输入待审核预约记录ID：");
@@ -117,21 +124,32 @@ public class AdminView {
     System.out.print("请输入驳回原因：");
     final String rejectReason = scanner.nextLine();
     Result<Void> rejectRes =
-        reserveRecordService.auditReject(loginAdmin.getRole(), recordId, rejectReason);
+        reserveController.auditReject(loginAdmin.getRole(), recordId, rejectReason);
     System.out.println(rejectRes.getMsg());
   }
 
+  /**
+   * 预约审核【通过】.
+   *
+   * @param scanner    用于从控制台读取用户输入的Scanner对象.
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void acrossReserveRecord(Scanner scanner, User loginAdmin) {
     scanner.nextLine();
     System.out.print("输入待审核预约记录ID：");
     final String recordId = scanner.nextLine();
-    Result<Void> passRes = reserveRecordService.auditPass(loginAdmin.getRole(), recordId);
+    Result<Void> passRes = reserveController.auditPass(loginAdmin.getRole(), recordId);
     System.out.println(passRes.getMsg());
   }
 
+  /**
+   * 查询全部预约记录.
+   *
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void queryAllReserveRecord(User loginAdmin) {
     Result<List<ReserveRecord>> allReserve
-        = reserveRecordService.queryAllReserve(loginAdmin.getRole());
+        = reserveController.queryAllReserve(loginAdmin.getRole());
     if (allReserve.isSuccess()) {
       List<ReserveRecord> list = allReserve.getData();
       if (list.isEmpty()) {
@@ -144,11 +162,16 @@ public class AdminView {
     }
   }
 
+  /**
+   * 根据名称模糊查询资源.
+   *
+   * @param scanner 用于从控制台读取用户输入的Scanner对象.
+   */
   public void queryResByKeyWord(Scanner scanner) {
     scanner.nextLine();
     System.out.print("请输入查询关键词：");
     final String keyword = scanner.nextLine();
-    Result<List<CampusResource>> queryRes = resourceService.queryResourceByKeyword(keyword);
+    Result<List<CampusResource>> queryRes = resourceController.queryByKeyword(keyword);
     if (queryRes.isSuccess()) {
       List<CampusResource> list = queryRes.getData();
       if (list.isEmpty()) {
@@ -159,14 +182,26 @@ public class AdminView {
     }
   }
 
+  /**
+   * 删除资源.
+   *
+   * @param scanner    用于从控制台读取用户输入的Scanner对象.
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void deleteResource(Scanner scanner, User loginAdmin) {
     scanner.nextLine();
     System.out.print("请输入要删除的资源ID：");
     final String delId = scanner.nextLine();
-    Result<Void> delRes = resourceService.deleteResource(loginAdmin.getRole(), delId);
+    Result<Void> delRes = resourceController.deleteResource(loginAdmin.getRole(), delId);
     System.out.println(delRes.getMsg());
   }
 
+  /**
+   * 修改资源.
+   *
+   * @param scanner    用于从控制台读取用户输入的Scanner对象.
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void modifySource(Scanner scanner, User loginAdmin) {
     scanner.nextLine();
     System.out.print("请输入要修改的资源ID：");
@@ -188,15 +223,20 @@ public class AdminView {
     System.out.print("新描述(留空不修改)：");
     final String newDesc = scanner.nextLine();
 
-    Result<Void> updateResult = resourceService.updateResource(
+    Result<Void> updateResult = resourceController.updateResource(
         loginAdmin.getRole(), editId, newName, newType, newLoc, statusOpt, newDesc
     );
     System.out.println(updateResult.getMsg());
   }
 
+  /**
+   * 查询全部资源.
+   *
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void queryAllSource(User loginAdmin) {
     Result<List<CampusResource>> res
-        = resourceService.queryAllResource(loginAdmin.getRole());
+        = resourceController.queryAllResource(loginAdmin.getRole());
     if (res.isSuccess()) {
       List<CampusResource> list = res.getData();
       if (list.isEmpty()) {
@@ -209,6 +249,12 @@ public class AdminView {
     }
   }
 
+  /**
+   * 新增资源.
+   *
+   * @param scanner    用于从控制台读取用户输入的Scanner对象.
+   * @param loginAdmin 当前登录的管理员用户.
+   */
   public void addResource(Scanner scanner, User loginAdmin) {
     scanner.nextLine();
     System.out.print("请输入资源名称：");
@@ -220,21 +266,26 @@ public class AdminView {
     final String location = scanner.nextLine();
     System.out.print("请输入描述：");
     final String desc = scanner.nextLine();
-    Result<Void> res = resourceService
+    Result<Void> res = resourceController
         .addResource(loginAdmin.getRole(), name, type, location, desc);
     System.out.println(res.getMsg());
   }
 
-  private void queryPendingReserveRecord(User loginAdmin){
-    Result<List<ReserveRecord>> res = reserveRecordService.queryPendingReserve(loginAdmin.getRole());
-    if(res.isSuccess()){
+  /**
+   * 查询全部待审核预约记录.
+   *
+   * @param loginAdmin 当前登录的管理员用户.
+   */
+  private void queryPendingReserveRecord(User loginAdmin) {
+    Result<List<ReserveRecord>> res = reserveController.queryPendingReserve(loginAdmin.getRole());
+    if (res.isSuccess()) {
       List<ReserveRecord> list = res.getData();
-      if(list.isEmpty()){
+      if (list.isEmpty()) {
         System.out.println("暂无待审核预约");
-      }else{
+      } else {
         list.forEach(System.out::println);
       }
-    }else{
+    } else {
       System.out.println(res.getMsg());
     }
   }

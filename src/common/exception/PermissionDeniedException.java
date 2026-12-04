@@ -1,4 +1,4 @@
-package exception;
+package common.exception;
 
 /**
  * 权限拒绝异常.
