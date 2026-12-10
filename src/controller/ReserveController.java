@@ -3,10 +3,13 @@ package controller;
 import common.exception.BusinessException;
 import common.result.Result;
 import entity.ReserveRecord;
+import entity.ResourceStatDTO;
+import enums.ReserveStatus;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import service.ReserveRecordService;
 
 /**
@@ -156,5 +159,42 @@ public class ReserveController {
     } catch (BusinessException e) {
       return Result.fail(e.getMessage());
     }
+  }
+
+  /**
+   * 查询资源预约统计信息.
+   *
+   * @return 资源预约统计信息列表结果.
+   */
+  public Result<List<ResourceStatDTO>> getResourceStat() {
+    return reserveRecordService.statByResource();
+  }
+
+  /**
+   * 查询热门资源预约统计信息.
+   *
+   * @param topN 热门资源数量.
+   * @return 热门资源预约统计信息列表结果.
+   */
+  public Result<List<ResourceStatDTO>> getHotResource(int topN) {
+    return reserveRecordService.statHotResourceTopN(topN);
+  }
+
+  /**
+   * 查询用户预约统计信息.
+   *
+   * @return 用户预约统计信息列表结果.
+   */
+  public Result<Map<String, long[]>> getUserStat() {
+    return reserveRecordService.statByUser();
+  }
+
+  /**
+   * 查询全局预约状态统计信息.
+   *
+   * @return 全局预约状态统计信息列表结果.
+   */
+  public Result<Map<ReserveStatus, Long>> getGlobalStatusStat() {
+    return reserveRecordService.statGlobalStatus();
   }
 }

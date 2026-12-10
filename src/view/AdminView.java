@@ -6,8 +6,11 @@ import controller.ReserveController;
 import controller.ResourceController;
 import entity.CampusResource;
 import entity.ReserveRecord;
+import entity.ResourceStatDTO;
 import entity.User;
+import enums.ReserveStatus;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 /**
@@ -80,6 +83,18 @@ public class AdminView {
           case 9:
             queryPendingReserveRecord(loginAdmin);
             break;
+          case 10:
+            checkAllReserveState();
+            break;
+          case 11:
+            checkTopResource(scanner);
+            break;
+          case 12:
+            checkAllUserReserve();
+            break;
+          case 13:
+            checkGlobalStatusStat();
+            break;
           case 0:
             run = false;
             System.out.println("返回主菜单");
@@ -107,6 +122,10 @@ public class AdminView {
     System.out.println("7 预约审核【通过】");
     System.out.println("8 预约审核【驳回】");
     System.out.println("9 查询全部待审核预约");
+    System.out.println("10 查看所有资源预约统计报表");
+    System.out.println("11 查看热门资源Top排行");
+    System.out.println("12 查看全部用户预约统计");
+    System.out.println("13 查看全局预约状态汇总");
     System.out.println("0 返回上层主菜单");
     System.out.print("请输入选择：");
   }
@@ -288,5 +307,54 @@ public class AdminView {
     } else {
       System.out.println(res.getMsg());
     }
+  }
+
+  private void checkAllReserveState() {
+    Result<List<ResourceStatDTO>> result = reserveController.getResourceStat();
+    if (!result.isSuccess()) {
+      System.out.println("统计失败：" + result.getMsg());
+      return;
+    }
+    System.out.println("\n---------- 资源预约统计报表 ----------");
+    result.getData().forEach(System.out::println);
+  }
+
+  private void checkTopResource(Scanner scanner) {
+    System.out.print("请输入排行条数：");
+    int n;
+    try {
+      n = scanner.nextInt();
+    } catch (NumberFormatException e) {
+      System.out.println("数字格式错误");
+      return;
+    }
+    Result<List<ResourceStatDTO>> result = reserveController.getHotResource(n);
+    if (!result.isSuccess()) {
+      System.out.println(result.getMsg());
+      return;
+    }
+    System.out.println("\n-------- 热门资源 TOP" + n + " --------");
+    result.getData().forEach(System.out::println);
+  }
+
+  private void checkAllUserReserve() {
+    Result<Map<String, long[]>> result = reserveController.getUserStat();
+    if (!result.isSuccess()) {
+      System.out.println(result.getMsg());
+      return;
+    }
+    System.out.println("\n---------- 用户预约统计 ----------");
+    result.getData().forEach((username, arr) ->
+        System.out.printf("用户：%-10s 总提交：%d 通过：%d 驳回：%d%n", username, arr[0], arr[1], arr[2]));
+  }
+
+  private void checkGlobalStatusStat() {
+    Result<Map<ReserveStatus, Long>> result = reserveController.getGlobalStatusStat();
+    if (!result.isSuccess()) {
+      System.out.println(result.getMsg());
+      return;
+    }
+    System.out.println("\n---------- 全局预约状态汇总 ----------");
+    result.getData().forEach((status, count) -> System.out.println(status + "：" + count));
   }
 }

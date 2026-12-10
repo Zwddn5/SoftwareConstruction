@@ -8,12 +8,12 @@ import dao.ReserveRecordDaoInterface;
 import dao.ResourceDaoInterface;
 import entity.CampusResource;
 import entity.ReserveRecord;
+import entity.ResourceStatDTO;
 import enums.ReserveStatus;
 import enums.ResourceStatus;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 预约记录服务类.
@@ -308,6 +308,95 @@ public class ReserveRecordService {
         .toList();
     return Result.success("查询待审核预约成功", pending);
   }
+
+  /*任务14新增的方法*/
+  /**
+   * 按资源分组统计预约数据.
+   *
+   * @return 统计结果.
+   */
+  public Result<List<ResourceStatDTO>> statByResource() {
+    List<ReserveRecord> reserveList = reserveRecordDao.findAll();
+    List<CampusResource> resourceList = resourceDao.findAll();
+    Map<String, List<ReserveRecord>> groupByResourceId = reserveList.stream()
+        .collect(Collectors.groupingBy(ReserveRecord::getResourceId));
+
+    List<ResourceStatDTO> statList = groupByResourceId.entrySet().stream()
+        .map(entry -> {
+          String rid = entry.getKey();
+          List<ReserveRecord> records = entry.getValue();
+          long total = records.size();
+          long pass = records.stream()
+              .filter(r -> ReserveStatus.PASS.equals(r.getStatus())).count();
+          long reject = records.stream()
+              .filter(r -> ReserveStatus.REJECT.equals(r.getStatus())).count();
+          long cancel = records.stream()
+              .filter(r -> ReserveStatus.CANCEL.equals(r.getStatus())).count();
+          double rate = total == 0 ? 0 : (double) pass / total;
+          // 查找资源名称
+          Optional<CampusResource> optRes = resourceList.stream()
+              .filter(r -> r.getId().equals(rid))
+              .findFirst();
+          String resName = optRes.map(CampusResource::getName)
+              .orElse("资源已删除");
+
+          return new ResourceStatDTO(rid, resName, total, pass, reject, cancel, rate);
+        })
+        .sorted(Comparator.comparingDouble(ResourceStatDTO::getPassRate).reversed())
+        .collect(Collectors.toList());
+    return Result.success(statList);
+  }
+
+  /**
+   * 热度排行TOP N：按通过次数降序.
+   *
+   * @param num 排行数量.
+   * @return 排行结果.
+   */
+  public Result<List<ResourceStatDTO>> statHotResourceTopN(int num) {
+    if (num <= 0) {
+      return Result.fail("排行数量必须大于0");
+    }
+    return statByResource().getData().stream()
+        .sorted(Comparator.comparingLong(ResourceStatDTO::getPassCount).reversed())
+        .limit(num)
+        .collect(Collectors.collectingAndThen(Collectors.toList(), Result::success));
+  }
+
+  /**
+   * 按用户分组统计个人预约.
+   *
+   * @return 统计结果.
+   */
+  public Result<Map<String, long[]>> statByUser() {
+    List<ReserveRecord> reserveList = reserveRecordDao.findAll();
+    Map<String, long[]> userStat = reserveList.stream()
+        .collect(Collectors.groupingBy(
+            ReserveRecord::getApplicantUsername,
+            Collectors.collectingAndThen(Collectors.toList(), list -> {
+              long total = list.size();
+              long pass = list.stream()
+                  .filter(r -> ReserveStatus.PASS.equals(r.getStatus())).count();
+              long reject = list.stream()
+                  .filter(r -> ReserveStatus.REJECT.equals(r.getStatus())).count();
+              return new long[] {total, pass, reject};
+            })
+        ));
+    return Result.success(userStat);
+  }
+
+  /**
+   * 全局转态汇总.
+   *
+   * @return 全局状态汇总结果.
+   */
+  public Result<Map<ReserveStatus, Long>> statGlobalStatus() {
+    List<ReserveRecord> reserveList = reserveRecordDao.findAll();
+    Map<ReserveStatus, Long> global = reserveList.stream()
+        .collect(Collectors.groupingBy(ReserveRecord::getStatus, Collectors.counting()));
+    return Result.success(global);
+  }
+
 }
 
 
