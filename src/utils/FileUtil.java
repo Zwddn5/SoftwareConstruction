@@ -1,6 +1,7 @@
 package utils;
 
 import entity.CampusResource;
+import entity.OperationLogRecord;
 import entity.ReserveRecord;
 import entity.User;
 import enums.ReserveStatus;
@@ -12,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -306,5 +308,221 @@ public class FileUtil {
       throw new RuntimeException("写入预约记录文件失败：" + e.getMessage(), e);
     }
   }
-}
 
+  // 操作日志文件，不存在自动创建
+  private static final String LOG_FILE = "log.txt";
+
+  /**
+   * 初始化操作日志文件，不存在就新建文件.
+   */
+  public static void initOperationLogFile() {
+    File file = new File(LOG_FILE);
+    if (!file.exists()) {
+      try {
+        boolean created = file.createNewFile();
+        if (created) {
+          System.out.println("操作日志文件初始化成功");
+        }
+      } catch (IOException e) {
+        throw new RuntimeException("创建操作日志文件失败：" + e.getMessage(), e);
+      }
+    }
+  }
+
+  /**
+   * 启动加载历史日志.
+   */
+  public static List<OperationLogRecord> loadOperationLog() {
+    initOperationLogFile();
+    List<OperationLogRecord> logList = new ArrayList<>();
+    try (BufferedReader br = Files.newBufferedReader(Paths.get(LOG_FILE),
+        StandardCharsets.UTF_8)) {
+      String line;
+      int lineNo = 0;
+      while ((line = br.readLine()) != null) {
+        lineNo++;
+        if (line.isBlank()) {
+          continue;
+        }
+        // limit = -1：保留末尾空串（exceptionMsg 为空的行不再被丢弃）
+        // split默认会丢弃末尾的空字符串元素
+        String[] arr = line.split("\\|", -1);
+        if (arr.length != 8) {
+          System.err.println("跳过格式不正确的日志行 " + lineNo);
+          continue;
+        }
+        try {
+          OperationLogRecord log = new OperationLogRecord();
+          log.setLogId(unescapeField(arr[0]));
+          log.setUsername(unescapeField(arr[1]));
+          log.setOperateTime("NULL".equals(arr[2])
+              ? null : LocalDateTime.parse(arr[2], DATE_TIME_FORMATTER));
+          log.setMethodFullName(unescapeField(arr[3]));
+          log.setOperationDesc(unescapeField(arr[4]));
+          log.setParams(unescapeField(arr[5]));
+          log.setResultInfo(unescapeField(arr[6]));
+          String ex = unescapeField(arr[7]);
+          log.setExceptionMsg(ex.isEmpty() ? null : ex);
+          logList.add(log);
+        } catch (Exception e) {
+          // 单行失败只跳过该行，绝不中断整个文件，防止后续 saveAll 覆盖丢数据
+          System.err.println("跳过无法解析的日志行 " + lineNo + "：" + e.getMessage());
+        }
+      }
+    } catch (Exception e) {
+      System.err.println("日志文件读取异常：" + e.getMessage());
+    }
+    return logList;
+  }
+
+  /**
+   * 覆盖写入全部操作日志集合（和saveUsers / saveResources范式完全一致）.
+   *
+   * <p>格式：字段之间用 '|' 分隔，一行一条记录；字段内部的
+   *'\'、'|'、'\r'、'\n' 会被转义，null 字段写为空串，
+   *因此读回时 split("\\|", -1) 恒为 8 个元素。</p>
+   *
+   * @param logList 完整日志列表.
+   */
+  public static void saveOperationLog(List<OperationLogRecord> logList) {
+    initOperationLogFile();
+    try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(LOG_FILE),
+        StandardCharsets.UTF_8)) {
+      for (OperationLogRecord log : logList) {
+        if (log == null) {
+          continue;
+        }
+        String operTimeStr = log.getOperateTime() == null
+            ? "NULL" : log.getOperateTime().format(DATE_TIME_FORMATTER);
+        String line = String.join("|",
+            escapeField(log.getLogId()),
+            escapeField(log.getUsername()),
+            operTimeStr,
+            escapeField(log.getMethodFullName()),
+            escapeField(log.getOperationDesc()),
+            escapeField(log.getParams()),
+            escapeField(log.getResultInfo()),
+            escapeField(log.getExceptionMsg())
+        );
+        bw.write(line);
+        bw.newLine();
+      }
+    } catch (IOException e) {
+      throw new RuntimeException("写入操作日志文件失败：" + e.getMessage(), e);
+    }
+  }
+
+  /**
+   * 转义单个日志字段，避免字段内容破坏「一行一条、'|' 分隔」的文件结构.
+   * null 统一写为空串，保证字段数固定为 8.
+   *
+   * @param value 原始字段值.
+   * @return 可安全写入文件的字符串，永不为 null.
+   */
+  private static String escapeField(String value) {
+    if (value == null) {
+      return "";
+    }
+    StringBuilder sb = new StringBuilder(value.length() + 8);
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      switch (c) {
+        case '\\':
+          sb.append("\\\\");
+          break;
+        case '|':
+          sb.append("\\|");
+          break;
+        case '\r':
+          sb.append("\\r");
+          break;
+        case '\n':
+          sb.append("\\n");
+          break;
+        default:
+          sb.append(c);
+      }
+    }
+    return sb.toString();
+  }
+
+  /**
+   * 还原 escapeField 的转义结果.
+   *
+   * @param value 文件中的字段原文.
+   * @return 还原后的字段值.
+   */
+  private static String unescapeField(String value) {
+    if (value == null || value.isEmpty()) {
+      return value == null ? "" : value;
+    }
+    StringBuilder sb = new StringBuilder(value.length());
+    for (int i = 0; i < value.length(); i++) {
+      char c = value.charAt(i);
+      if (c == '\\' && i + 1 < value.length()) {
+        char next = value.charAt(++i);
+        switch (next) {
+          case '\\':
+            sb.append('\\');
+            break;
+          case '|':
+            sb.append('|');
+            break;
+          case 'r':
+            sb.append('\r');
+            break;
+          case 'n':
+            sb.append('\n');
+            break;
+          default:
+            // 未知转义序列原样保留
+            sb.append('\\').append(next);
+        }
+      } else {
+        sb.append(c);
+      }
+    }
+    return sb.toString();
+  }
+
+  /**
+   * 追加方法.
+   *
+   * @param log 单条日志记录
+   */
+  public static void appendOperationLog(OperationLogRecord log) {
+    if (log == null) {
+      return;
+    }
+    initOperationLogFile();
+    try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(LOG_FILE),
+        StandardCharsets.UTF_8,
+        StandardOpenOption.CREATE,
+        StandardOpenOption.APPEND)) {
+      bw.write(formatLogLine(log));
+      bw.newLine();
+    } catch (IOException e) {
+      throw new RuntimeException("追加操作日志失败：" + e.getMessage(), e);
+    }
+  }
+
+  /**
+   * 把一条 OperationLogRecord 对象，序列化成 log.txt 里的一行字符串（不含换行符本身）.
+   *
+   * @param log 单条日志记录.
+   * @return 序列化后的字符串.
+   */
+  private static String formatLogLine(OperationLogRecord log) {
+    String operTimeStr = log.getOperateTime() == null
+        ? "NULL" : log.getOperateTime().format(DATE_TIME_FORMATTER);
+    return String.join("|",
+        escapeField(log.getLogId()),
+        escapeField(log.getUsername()),
+        operTimeStr,
+        escapeField(log.getMethodFullName()),
+        escapeField(log.getOperationDesc()),
+        escapeField(log.getParams()),
+        escapeField(log.getResultInfo()),
+        escapeField(log.getExceptionMsg()));
+  }
+}

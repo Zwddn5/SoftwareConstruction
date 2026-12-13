@@ -8,9 +8,8 @@ import utils.FileUtil;
  * 预约资源记录数据访问对象.
  */
 
-public class ReserveRecordDao implements ReserveRecordDaoInterface {
+public class ReserveRecordDao {
   private final List<ReserveRecord> reserveRecordList;
-
 
   /**
    * 构造方法.
@@ -20,6 +19,8 @@ public class ReserveRecordDao implements ReserveRecordDaoInterface {
   }
 
   /**
+   * 获取ReserveRecordDao实例.
+   *
    * @return ReserveRecordDao实例.
    */
   public static ReserveRecordDao getInstance() {
@@ -31,7 +32,6 @@ public class ReserveRecordDao implements ReserveRecordDaoInterface {
    *
    * @return 预约资源记录列表.
    */
-  @Override
   public List<ReserveRecord> findAll() {
     return reserveRecordList;
   }
@@ -41,7 +41,6 @@ public class ReserveRecordDao implements ReserveRecordDaoInterface {
    *
    * @param list 预约资源记录列表.
    */
-  @Override
   public void saveAll(List<ReserveRecord> list) {
     FileUtil.saveReserveRecords(list);
   }

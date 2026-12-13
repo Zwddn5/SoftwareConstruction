@@ -1,11 +1,12 @@
 package service;
 
+import common.annotation.OperationLog;
 import common.exception.BusinessException;
 import common.exception.PermissionDeniedException;
 import common.result.Result;
 import dao.DaoFactory;
-import dao.ReserveRecordDaoInterface;
-import dao.ResourceDaoInterface;
+import dao.ReserveRecordDao;
+import dao.ResourceDao;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.ResourceStatDTO;
@@ -21,8 +22,8 @@ import java.util.stream.Collectors;
 
 public class ReserveRecordService {
   private static final ReserveRecordService INSTANCE = new ReserveRecordService();
-  private final ReserveRecordDaoInterface reserveRecordDao;
-  private final ResourceDaoInterface resourceDao;
+  private final ReserveRecordDao reserveRecordDao;
+  private final ResourceDao resourceDao;
 
   /**
    * 构造函数.
@@ -39,8 +40,8 @@ public class ReserveRecordService {
    * @param reserveRecordDao 预约记录数据访问对象.
    * @param resourceDao      资源数据访问对象.
    */
-  public ReserveRecordService(ReserveRecordDaoInterface reserveRecordDao,
-                              ResourceDaoInterface resourceDao) {
+  public ReserveRecordService(ReserveRecordDao reserveRecordDao,
+                              ResourceDao resourceDao) {
     this.reserveRecordDao = reserveRecordDao;
     this.resourceDao = resourceDao;
   }
@@ -64,7 +65,7 @@ public class ReserveRecordService {
    * @param remark            预约备注.
    * @return 操作结果,包含预约记录.
    */
-
+  @OperationLog("提交预约申请")
   public Result<ReserveRecord> submitApply(String applicantUsername,
                                            String resId,
                                            LocalDateTime start,
@@ -139,7 +140,7 @@ public class ReserveRecordService {
    * @param recordId      预约记录ID.
    * @return 操作结果,包含预约记录列表.
    */
-
+  @OperationLog("取消预约")
   public Result<Void> cancelReserve(String loginUsername,
                                     String recordId) {
     List<ReserveRecord> reserveList = reserveRecordDao.findAll();
@@ -201,6 +202,7 @@ public class ReserveRecordService {
    */
   /* 仅PENDING待审核可以通过；审核通过资源置OCCUPIED占用
    */
+  @OperationLog("审核通过预约")
   public Result<Void> auditPass(String loginRole, String recordId) {
     if (!"admin".equals(loginRole)) {
       throw new PermissionDeniedException("权限不足，只有管理员可以执行审核");
@@ -247,7 +249,7 @@ public class ReserveRecordService {
    * @param recordId  预约记录ID.
    * @return 操作结果.
    */
-
+  @OperationLog("审核驳回预约")
   public Result<Void> auditReject(String loginRole, String recordId, String rejectReason) {
     if (!"admin".equals(loginRole)) {
       throw new PermissionDeniedException("权限不足，只有管理员可以执行审核");

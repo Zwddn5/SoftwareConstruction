@@ -1,5 +1,6 @@
 package controller;
 
+import common.aspect.LogAspect;
 import common.exception.BusinessException;
 import common.result.Result;
 import entity.ReserveRecord;
@@ -17,6 +18,7 @@ import service.ReserveRecordService;
  * 负责预约相关请求的参数校验、时间字符串格式转换与结果包装.
  * 时间冲突、状态机等业务规则由 ReserveRecordService完成.
  */
+@SuppressWarnings("unchecked")
 public class ReserveController {
 
   /** 预约时间格式. */
@@ -25,12 +27,14 @@ public class ReserveController {
 
   /** 预约记录服务单例. */
   private final ReserveRecordService reserveRecordService;
-
+  private final LogAspect logAspect;
   /**
    * 构造方法，通过单例方法获取预约服务实例.
    */
+
   public ReserveController() {
     this.reserveRecordService = ReserveRecordService.getInstance();
+    this.logAspect = LogAspect.getInstance();
   }
 
   /**
@@ -58,8 +62,16 @@ public class ReserveController {
       return Result.fail("时间格式错误，请按 yyyy-MM-dd HH:mm:ss 输入");
     }
     try {
-      return reserveRecordService.submitApply(username, resId, start, end, remark);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          reserveRecordService,
+          "submitApply",
+          new Class<?>[] {String.class, String.class,
+              LocalDateTime.class, LocalDateTime.class, String.class},
+          new Object[] {username, resId, start, end, remark},
+          username
+      );
+      return (Result<ReserveRecord>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }
@@ -90,8 +102,15 @@ public class ReserveController {
       return Result.fail("预约记录ID不能为空");
     }
     try {
-      return reserveRecordService.cancelReserve(username, recordId);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          reserveRecordService,
+          "cancelReserve",
+          new Class<?>[] {String.class, String.class},
+          new Object[] {username, recordId},
+          username
+      );
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }
@@ -122,8 +141,15 @@ public class ReserveController {
       return Result.fail("预约记录ID不能为空");
     }
     try {
-      return reserveRecordService.auditPass(role, recordId);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          reserveRecordService,
+          "auditPass",
+          new Class<?>[] {String.class, String.class},
+          new Object[] {role, recordId},
+          role
+      );
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }
@@ -141,8 +167,15 @@ public class ReserveController {
       return Result.fail("预约记录ID不能为空");
     }
     try {
-      return reserveRecordService.auditReject(role, recordId, rejectReason);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          reserveRecordService,
+          "auditReject",
+          new Class<?>[] {String.class, String.class, String.class},
+          new Object[] {role, recordId, rejectReason},
+          role
+      );
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }

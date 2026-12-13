@@ -3,6 +3,7 @@ package entity;
 /**
  * 资源状态统计实体.
  */
+@SuppressWarnings("unused")
 public class ResourceStatDTO {
   private String resourceId;
   private String resourceName;

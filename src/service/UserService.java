@@ -1,12 +1,13 @@
 package service;
 
+import common.annotation.OperationLog;
 import common.exception.ParamEmptyException;
 import common.exception.PasswordWrongException;
 import common.exception.UserExistException;
 import common.exception.UserNotFoundException;
 import common.result.Result;
 import dao.DaoFactory;
-import dao.UserDaoInterface;
+import dao.UserDao;
 import entity.User;
 import java.util.Date;
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.List;
 
 public class UserService {
   private static final UserService INSTANCE = new UserService();
-  private final UserDaoInterface userDao;
+  private final UserDao userDao;
 
   /**
    * 构造方法.
@@ -43,7 +44,7 @@ public class UserService {
    * @param inputPwd  密码.
    * @return 返回result包装的用户对象.
    */
-
+  @OperationLog("用户登录")
   public Result<User> doLogin(String inputName, String inputPwd) {
     if (inputName.isBlank()) {
       throw new ParamEmptyException("用户名不能为空");
@@ -79,6 +80,7 @@ public class UserService {
    * @param newPwd  新密码.
    * @return 返回result.
    */
+  @OperationLog("用户注册")
   public Result<Void> doRegister(String newUser, String newPwd) {
     if (newUser.isBlank()) {
       throw new ParamEmptyException("用户名不能为空");

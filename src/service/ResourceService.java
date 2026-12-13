@@ -1,10 +1,11 @@
 package service;
 
+import common.annotation.OperationLog;
 import common.exception.ParamEmptyException;
 import common.exception.PermissionDeniedException;
 import common.result.Result;
 import dao.DaoFactory;
-import dao.ResourceDaoInterface;
+import dao.ResourceDao;
 import entity.CampusResource;
 import enums.ResourceStatus;
 import java.util.Comparator;
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
  */
 public class ResourceService {
   private static final ResourceService INSTANCE = new ResourceService();
-  private final ResourceDaoInterface resourceDao;
+  private final ResourceDao resourceDao;
 
   /**
    * 构造函数.
@@ -47,7 +48,7 @@ public class ResourceService {
    * @param desc      资源描述.
    * @return result类包装的新增资源结果.
    */
-
+  @OperationLog("新增资源")
   public Result<Void> addResource(String loginRole, String name,
                                   String type, String location, String desc) {
     if (!"admin".equals(loginRole)) {
@@ -173,7 +174,7 @@ public class ResourceService {
    * @param newDesc   新资源描述.
    * @return result类包装的资源修改结果.
    */
-
+  @OperationLog("修改资源")
   public Result<Void> updateResource(String loginRole, String editId,
                                      String newName, String newType, String newLoc,
                                      Integer statusOpt, String newDesc) {
@@ -226,7 +227,7 @@ public class ResourceService {
    * @param delId     资源ID.
    * @return result类包装的资源删除结果.
    */
-
+  @OperationLog("删除资源")
   public Result<Void> deleteResource(String loginRole, String delId) {
     if (!"admin".equals(loginRole)) {
       throw new PermissionDeniedException("权限不足，只有管理员可以删除资源");

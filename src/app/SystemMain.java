@@ -1,5 +1,6 @@
 package app;
 
+import controller.LogController;
 import controller.ReserveController;
 import controller.ResourceController;
 import controller.UserController;
@@ -21,8 +22,9 @@ public class SystemMain {
     UserController userController = new UserController();
     ResourceController resourceController = new ResourceController();
     ReserveController reserveController = new ReserveController();
+    LogController logController = new LogController();
     Scanner scanner = new Scanner(System.in);
-    AdminView adminView = new AdminView(resourceController, reserveController);
+    AdminView adminView = new AdminView(resourceController, reserveController, logController);
     StudentView studentView = new StudentView(resourceController, reserveController);
     MainView mainView = new MainView(userController, adminView, studentView, scanner);
     mainView.start();

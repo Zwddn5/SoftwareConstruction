@@ -1,31 +1,35 @@
 package dao;
 
 /**
- * 简单工厂类，用于获取DAO对象.
+ * DAO工厂类，获取各DAO单例实例.
  */
-
 public class DaoFactory {
-  /**
-   * @return UserDao实例.
-   */
 
-  public static UserDaoInterface getUserDao() {
+  /**
+   * 获取用户DAO.
+   */
+  public static UserDao getUserDao() {
     return UserDao.getInstance();
   }
 
   /**
-   * @return ReserveRecordDao实例.
+   * 获取资源DAO.
    */
+  public static ResourceDao getResourceDao() {
+    return ResourceDao.getInstance();
+  }
 
-  public static ReserveRecordDaoInterface getReserveRecordDao() {
+  /**
+   * 获取预约记录DAO.
+   */
+  public static ReserveRecordDao getReserveRecordDao() {
     return ReserveRecordDao.getInstance();
   }
 
   /**
-   * @return ResourceDao实例.
+   * 【任务15新增】获取操作日志DAO.
    */
-
-  public static ResourceDaoInterface getResourceDao() {
-    return ResourceDao.getInstance();
+  public static OperationLogDao getOperationLogDao() {
+    return OperationLogDao.getInstance();
   }
 }

@@ -1,5 +1,6 @@
 package controller;
 
+import common.aspect.LogAspect;
 import common.exception.BusinessException;
 import common.result.Result;
 import entity.CampusResource;
@@ -11,15 +12,18 @@ import service.ResourceService;
  * 负责资源增删改查请求的参数校验与结果包装.
  * 具体业务规则由 ResourceService 完成.
  */
+@SuppressWarnings("unchecked")
 public class ResourceController {
 
   private final ResourceService resourceService;
+  private final LogAspect logAspect;
 
   /**
    * 构造方法，通过单例方法获取资源服务实例.
    */
   public ResourceController() {
     this.resourceService = ResourceService.getInstance();
+    this.logAspect = LogAspect.getInstance();
   }
 
   /**
@@ -38,8 +42,13 @@ public class ResourceController {
       return Result.fail("资源名称不能为空");
     }
     try {
-      return resourceService.addResource(role, name, type, location, desc);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          resourceService,
+          "addResource",
+          new Class<?>[] {String.class, String.class, String.class, String.class, String.class},
+          new Object[] {role, name, type, location, desc}, "admin");
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }
@@ -107,9 +116,14 @@ public class ResourceController {
       return Result.fail("资源ID不能为空");
     }
     try {
-      return resourceService.updateResource(role, editId, newName, newType,
-          newLoc, statusOpt, newDesc);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          resourceService,
+          "updateResource",
+          new Class<?>[] {String.class, String.class, String.class, String.class, String.class,
+              Integer.class, String.class},
+          new Object[] {role, editId, newName, newType, newLoc, statusOpt, newDesc}, "admin");
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }
@@ -126,8 +140,13 @@ public class ResourceController {
       return Result.fail("资源ID不能为空");
     }
     try {
-      return resourceService.deleteResource(role, delId);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          resourceService,
+          "deleteResource",
+          new Class<?>[] {String.class, String.class},
+          new Object[] {role, delId}, "admin");
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }

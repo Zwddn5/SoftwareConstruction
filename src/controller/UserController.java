@@ -1,5 +1,6 @@
 package controller;
 
+import common.aspect.LogAspect;
 import common.exception.BusinessException;
 import common.result.Result;
 import entity.User;
@@ -8,14 +9,18 @@ import service.UserService;
 /**
  * 用户控制器，负责接收视图层参数、做简单校验、调用用户服务.
  */
+@SuppressWarnings("unchecked")
 public class UserController {
   private final UserService userService;
+  private final LogAspect logAspect;
 
   /**
    * 构造方法.
    */
   public UserController() {
     this.userService = UserService.getInstance();
+    this.logAspect = LogAspect.getInstance();
+
   }
 
   /**
@@ -33,8 +38,15 @@ public class UserController {
       return Result.fail("密码不能为空");
     }
     try {
-      return userService.doLogin(username, password);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          userService,
+          "doLogin",
+          new Class[] {String.class, String.class},
+          new Object[] {username, password},
+          username
+      );
+      return (Result<User>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }
@@ -54,8 +66,15 @@ public class UserController {
       return Result.fail("密码不能为空");
     }
     try {
-      return userService.doRegister(username, password);
-    } catch (BusinessException e) {
+      Object obj = logAspect.invoke(
+          userService,
+          "doRegister",
+          new Class[] {String.class, String.class},
+          new Object[] {username, password},
+          username
+      );
+      return (Result<Void>) obj;
+    } catch (Exception e) {
       return Result.fail(e.getMessage());
     }
   }

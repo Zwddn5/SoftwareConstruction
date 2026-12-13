@@ -9,7 +9,7 @@ import utils.FileUtil;
  * 用户数据访问对象.
  */
 
-public class UserDao implements UserDaoInterface {
+public class UserDao {
   // 内存集合
   private final List<User> userList;
   private static final UserDao INSTANCE = new UserDao();
@@ -25,6 +25,8 @@ public class UserDao implements UserDaoInterface {
   }
 
   /**
+   * 获取UserDao实例.
+   *
    * @return UserDao实例.
    */
 
@@ -32,6 +34,9 @@ public class UserDao implements UserDaoInterface {
     return INSTANCE;
   }
 
+  /**
+   * 默认管理员.
+   */
   public void addAdmin() {
     if (userList.isEmpty()) {
       User admin = new User();
@@ -49,7 +54,6 @@ public class UserDao implements UserDaoInterface {
    *
    * @return 用户列表.
    */
-  @Override
   public List<User> findAll() {
     return userList;
   }
@@ -59,7 +63,6 @@ public class UserDao implements UserDaoInterface {
    *
    * @param list 用户列表.
    */
-  @Override
   public void saveAll(List<User> list) {
     FileUtil.saveUsers(list);
   }

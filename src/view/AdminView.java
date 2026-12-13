@@ -2,12 +2,10 @@ package view;
 
 import common.exception.BusinessException;
 import common.result.Result;
+import controller.LogController;
 import controller.ReserveController;
 import controller.ResourceController;
-import entity.CampusResource;
-import entity.ReserveRecord;
-import entity.ResourceStatDTO;
-import entity.User;
+import entity.*;
 import enums.ReserveStatus;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +19,7 @@ import java.util.Scanner;
 public class AdminView {
   private final ResourceController resourceController;
   private final ReserveController reserveController;
+  private final LogController logController;
 
   /**
    * 构造方法.
@@ -30,9 +29,11 @@ public class AdminView {
    */
 
   // 构造注入service
-  public AdminView(ResourceController resourceController, ReserveController reserveController) {
+  public AdminView(ResourceController resourceController, ReserveController reserveController,
+                   LogController logController) {
     this.resourceController = resourceController;
     this.reserveController = reserveController;
+    this.logController = logController;
   }
 
   /**
@@ -95,6 +96,12 @@ public class AdminView {
           case 13:
             checkGlobalStatusStat();
             break;
+          case 14:
+            showAllOpLog();
+            break;
+          case 15:
+            showUserOpLog(scanner);
+            break;
           case 0:
             run = false;
             System.out.println("返回主菜单");
@@ -126,6 +133,8 @@ public class AdminView {
     System.out.println("11 查看热门资源Top排行");
     System.out.println("12 查看全部用户预约统计");
     System.out.println("13 查看全局预约状态汇总");
+    System.out.println("14 查询全部操作日志");
+    System.out.println("15 根据用户名筛选操作日志");
     System.out.println("0 返回上层主菜单");
     System.out.print("请输入选择：");
   }
@@ -356,5 +365,36 @@ public class AdminView {
     }
     System.out.println("\n---------- 全局预约状态汇总 ----------");
     result.getData().forEach((status, count) -> System.out.println(status + "：" + count));
+  }
+
+  private void showAllOpLog() {
+    Result<List<OperationLogRecord>> res = logController.queryAllLog();
+    if (res.isSuccess()) {
+      List<OperationLogRecord> data = res.getData();
+      if (data.isEmpty()) {
+        System.out.println("暂无操作日志");
+      } else {
+        data.forEach(System.out::println);
+      }
+    } else {
+      System.out.println(res.getMsg());
+    }
+  }
+
+  private void showUserOpLog(Scanner scanner) {
+    scanner.nextLine();
+    System.out.print("请输入要筛选的用户名：");
+    String username = scanner.nextLine();
+    Result<List<OperationLogRecord>> res = logController.queryLogByUsername(username);
+    if (res.isSuccess()) {
+      List<OperationLogRecord> data = res.getData();
+      if (data.isEmpty()) {
+        System.out.println("未找到该用户的操作日志");
+      } else {
+        data.forEach(System.out::println);
+      }
+    } else {
+      System.out.println(res.getMsg());
+    }
   }
 }
