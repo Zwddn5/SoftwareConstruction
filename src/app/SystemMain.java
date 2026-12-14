@@ -20,7 +20,6 @@ public class SystemMain {
   /**
    * 程序入口主类.
    */
-
   public static void main(String[] args) {
     UserController userController = new UserController();
     ResourceController resourceController = new ResourceController();

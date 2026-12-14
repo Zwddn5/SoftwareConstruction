@@ -1,7 +1,5 @@
 import common.result.Result;
-import dao.DaoFactory;
-import dao.ReserveRecordDao;
-import dao.ResourceDao;
+import dao.*;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.ResourceStatDTO;
@@ -35,7 +33,7 @@ public class ReserveStatTest {
     // 1. 通过反射，拿到 ReserveRecordService 内部持有的 dao 实例
     Field recordDaoField = ReserveRecordService.class.getDeclaredField("reserveRecordDao");
     recordDaoField.setAccessible(true);
-    recordDao = (ReserveRecordDao) recordDaoField.get(service);
+    recordDao = (FileReserveRecordDao) recordDaoField.get(service);
 
     // 2. 获取 ResourceDao 单例
     resourceDao = DaoFactory.getResourceDao();

@@ -1,8 +1,8 @@
 package service;
 
-import dao.ReserveRecordDao;
-import dao.ResourceDao;
-import dao.UserDao;
+import dao.FileReserveRecordDao;
+import dao.FileResourceDao;
+import dao.FileUserDao;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import enums.ReserveStatus;
@@ -16,9 +16,9 @@ import java.util.Optional;
 @SuppressWarnings("JavaPrintToLogpoint")
 public class TestTwoUserReserveConflict {
   public static void main(String[] args) {
-    ReserveRecordDao reserveRecordDao = ReserveRecordDao.getInstance();
-    ResourceDao resourceDao = ResourceDao.getInstance();
-    UserDao userDao = UserDao.getInstance();
+    FileReserveRecordDao reserveRecordDao = FileReserveRecordDao.getInstance();
+    FileResourceDao resourceDao = FileResourceDao.getInstance();
+    FileUserDao userDao = FileUserDao.getInstance();
     ReserveRecordService reserveRecordService = ReserveRecordService.getInstance();
 
     List<User> allUsers = userDao.findAll();
@@ -83,7 +83,7 @@ public class TestTwoUserReserveConflict {
 
     // =========【重点修复】重新new DAO和Service！强制从txt重读数据！=========
     System.out.println(">>> 重新加载DAO，读取最新文件数据");
-    reserveRecordDao = ReserveRecordDao.getInstance();
+    reserveRecordDao = FileReserveRecordDao.getInstance();
     reserveRecordService = ReserveRecordService.getInstance();
 
     Result<ReserveRecord> res2 = reserveRecordService.submitApply(

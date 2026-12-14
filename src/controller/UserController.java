@@ -1,7 +1,6 @@
 package controller;
 
 import common.aspect.LogAspect;
-import common.exception.BusinessException;
 import common.result.Result;
 import entity.User;
 import service.UserService;
@@ -10,7 +9,7 @@ import utils.ObjectReflectUtil;
 /**
  * 用户控制器，负责接收视图层参数、做简单校验、调用用户服务.
  */
-@SuppressWarnings("unchecked")
+@SuppressWarnings({"unchecked", "unused"})
 public class UserController {
   private final UserService userService;
   private final LogAspect logAspect;

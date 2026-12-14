@@ -1,6 +1,6 @@
 import common.result.Result;
 import dao.DaoFactory;
-import dao.ReserveRecordDao;
+import dao.FileReserveRecordDao;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import enums.ResourceStatus;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class ConcurrencyTest {
 
   private ReserveRecordService service;
-  private ReserveRecordDao recordDao;
+  private FileReserveRecordDao recordDao;
 
   @BeforeEach
   public void setUp() throws Exception {
@@ -28,7 +28,7 @@ public class ConcurrencyTest {
 
     Field recordDaoField = ReserveRecordService.class.getDeclaredField("reserveRecordDao");
     recordDaoField.setAccessible(true);
-    recordDao = (ReserveRecordDao) recordDaoField.get(service);
+    recordDao = (FileReserveRecordDao) recordDaoField.get(service);
 
     recordDao.findAll().clear();
 

@@ -9,15 +9,15 @@ import utils.FileUtil;
 /**
  * 操作日志数据访问对象类.
  */
-public class OperationLogDao {
-  private static final OperationLogDao INSTANCE = new OperationLogDao();
+public class FileOperationLogDao {
+  private static final FileOperationLogDao INSTANCE = new FileOperationLogDao();
   private final List<OperationLogRecord> logList;
 
-  private OperationLogDao() {
+  private FileOperationLogDao() {
     logList = new CopyOnWriteArrayList<>(FileUtil.loadOperationLog());
   }
 
-  public static OperationLogDao getInstance() {
+  public static FileOperationLogDao getInstance() {
     return INSTANCE;
   }
 

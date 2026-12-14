@@ -2,7 +2,7 @@ package common.aspect;
 
 import common.annotation.OperationLog;
 import dao.DaoFactory;
-import dao.OperationLogDao;
+import dao.FileOperationLogDao;
 import entity.OperationLogRecord;
 import utils.ObjectReflectUtil;
 import utils.ThreadPoolUtil;
@@ -13,7 +13,7 @@ import java.util.UUID;
 
 public class LogAspect {
   private static final LogAspect INSTANCE = new LogAspect();
-  private final OperationLogDao logDao = DaoFactory.getOperationLogDao();
+  private final FileOperationLogDao logDao = DaoFactory.getOperationLogDao();
 
   private LogAspect() {}
   public static LogAspect getInstance() {
@@ -37,7 +37,7 @@ public class LogAspect {
     logRecord.setMethodFullName(fullMethodName);
     logRecord.setParams(ObjectReflectUtil.objectToString(args));
 
-    Object businessResult = null;
+    Object businessResult;
     try {
       Method targetMethod = target.getClass().getMethod(methodName, paramTypes);
       OperationLog anno = targetMethod.getAnnotation(OperationLog.class);

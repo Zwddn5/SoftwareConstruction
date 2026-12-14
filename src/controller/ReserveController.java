@@ -21,7 +21,7 @@ import utils.ThreadPoolUtil;
  * 负责预约相关请求的参数校验、时间字符串格式转换与结果包装.
  * 时间冲突、状态机等业务规则由 ReserveRecordService完成.
  */
-@SuppressWarnings("unchecked")
+@SuppressWarnings({"unchecked", "unused"})
 public class ReserveController {
 
   /** 预约时间格式. */
@@ -240,7 +240,11 @@ public class ReserveController {
   public Future<Result<List<ResourceStatDTO>>> getResourceStatAsync() {
     return ThreadPoolUtil.submit(() -> {
       // 模拟耗时统计
-      try { Thread.sleep(2000); } catch (InterruptedException e) {}
+      try {
+        Thread.sleep(2000);
+      } catch (InterruptedException e) {
+        System.out.println("线程中断");
+      }
       return reserveRecordService.statByResource();
     });
   }

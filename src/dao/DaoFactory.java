@@ -5,31 +5,48 @@ package dao;
  */
 public class DaoFactory {
 
-  /**
-   * 获取用户DAO.
-   */
+  private static final String STORAGE_TYPE = utils.ConfigUtil.getStorageType();
+
   public static UserDao getUserDao() {
-    return UserDao.getInstance();
+    if ("db".equals(STORAGE_TYPE)) {
+      try {
+        return new DBUserDao(); // 数据库实现
+      } catch (Exception e) {
+        System.err.println("【容错】数据库连接失败，自动降级为文件存储：" + e.getMessage());
+        return FileUserDao.getInstance();
+      }
+    }
+    return FileUserDao.getInstance();
   }
 
-  /**
-   * 获取资源DAO.
-   */
   public static ResourceDao getResourceDao() {
-    return ResourceDao.getInstance();
+    if ("db".equals(STORAGE_TYPE)) {
+      try {
+        return new DBResourceDao();
+      } catch (Exception e) {
+        System.err.println("【容错】数据库连接失败，自动降级为文件存储：" + e.getMessage());
+        return FileResourceDao.getInstance();
+      }
+    }
+    return FileResourceDao.getInstance();
   }
 
-  /**
-   * 获取预约记录DAO.
-   */
   public static ReserveRecordDao getReserveRecordDao() {
-    return ReserveRecordDao.getInstance();
+    if ("db".equals(STORAGE_TYPE)) {
+      try {
+        return new DBReserveRecordDao();
+      } catch (Exception e) {
+        System.err.println("【容错】数据库连接失败，自动降级为文件存储：" + e.getMessage());
+        return FileReserveRecordDao.getInstance();
+      }
+    }
+    return FileReserveRecordDao.getInstance();
   }
 
   /**
    * 【任务15新增】获取操作日志DAO.
    */
-  public static OperationLogDao getOperationLogDao() {
-    return OperationLogDao.getInstance();
+  public static FileOperationLogDao getOperationLogDao() {
+    return FileOperationLogDao.getInstance();
   }
 }

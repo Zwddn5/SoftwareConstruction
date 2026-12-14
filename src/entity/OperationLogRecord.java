@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 /**
  * 操作日志实体，支持持久化到txt.
  */
+@SuppressWarnings("unused")
 public class OperationLogRecord {
   private String logId;
   private String username;

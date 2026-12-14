@@ -6,6 +6,7 @@ import enums.ResourceStatus;
  * 资源类.
  */
 
+@SuppressWarnings("unused")
 public class CampusResource {
   private String id;
   private String name;

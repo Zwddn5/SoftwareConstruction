@@ -2,7 +2,7 @@ package controller;
 
 import common.result.Result;
 import dao.DaoFactory;
-import dao.OperationLogDao;
+import dao.FileOperationLogDao;
 import entity.OperationLogRecord;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
  */
 public class LogController {
 
-  private final OperationLogDao operationLogDao;
+  private final FileOperationLogDao operationLogDao;
 
   /**
    * 构造方法.

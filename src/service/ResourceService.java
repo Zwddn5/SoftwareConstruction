@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 /**
  * 资源管理类.
  */
+@SuppressWarnings("unused")
 public class ResourceService {
   private static final ResourceService INSTANCE = new ResourceService();
   private final ResourceDao resourceDao;

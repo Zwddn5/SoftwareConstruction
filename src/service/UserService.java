@@ -16,6 +16,7 @@ import java.util.List;
  * 用户服务层.
  */
 
+@SuppressWarnings("unused")
 public class UserService {
   private static final UserService INSTANCE = new UserService();
   private final UserDao userDao;

@@ -4,9 +4,7 @@ import common.annotation.OperationLog;
 import common.exception.BusinessException;
 import common.exception.PermissionDeniedException;
 import common.result.Result;
-import dao.DaoFactory;
-import dao.ReserveRecordDao;
-import dao.ResourceDao;
+import dao.*;
 import entity.CampusResource;
 import entity.ReserveRecord;
 import entity.ResourceStatDTO;
@@ -41,8 +39,8 @@ public class ReserveRecordService {
    * @param reserveRecordDao 预约记录数据访问对象.
    * @param resourceDao      资源数据访问对象.
    */
-  public ReserveRecordService(ReserveRecordDao reserveRecordDao,
-                              ResourceDao resourceDao) {
+  public ReserveRecordService(FileReserveRecordDao reserveRecordDao,
+                              FileResourceDao resourceDao) {
     this.reserveRecordDao = reserveRecordDao;
     this.resourceDao = resourceDao;
   }
