@@ -88,27 +88,29 @@ public class FileUtil {
     return userList;
   }
 
+  private static final Object USER_LOCK = new Object();
   /**
    * 将全部用户集合覆盖写入user.txt.
    *
    * @param userList 用户列表.
    */
-
   public static void saveUsers(List<User> userList) {
     initUserFile();
-    try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(USER_FILE),
-        StandardCharsets.UTF_8)) {
-      for (User u : userList) {
-        String line = String.format("%s,%s,%s,%s",
-            u.getUsername(),
-            u.getPassword(),
-            u.getRole(),
-            SDF.format(u.getRegisterTime()));
-        bw.write(line);
-        bw.newLine();
+    synchronized (USER_LOCK) {
+      try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(USER_FILE),
+          StandardCharsets.UTF_8)) {
+        for (User u : userList) {
+          String line = String.format("%s,%s,%s,%s",
+              u.getUsername(),
+              u.getPassword(),
+              u.getRole(),
+              SDF.format(u.getRegisterTime()));
+          bw.write(line);
+          bw.newLine();
+        }
+      } catch (IOException e) {
+        throw new RuntimeException("写入用户文件失败：" + e.getMessage(), e);
       }
-    } catch (IOException e) {
-      throw new RuntimeException("写入用户文件失败：" + e.getMessage(), e);
     }
   }
 
@@ -173,30 +175,32 @@ public class FileUtil {
     return resourceList;
   }
 
+  private static final Object RESOURCE_LOCK = new Object();
   /**
    * 将资源集合覆盖写入resource.txt.
    *
    * @param resourceList 资源列表.
    */
-
   public static void saveResources(List<CampusResource> resourceList) {
     initResourceFile();
-    try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(RESOURCE_FILE),
-        StandardCharsets.UTF_8)) {
-      for (CampusResource r : resourceList) {
-        String line = String.format("%s,%s,%s,%s,%s,%s",
-            r.getId(),
-            r.getName(),
-            r.getType(),
-            r.getStatus().name(),
-            r.getLocation(),
-            r.getDescription()
-        );
-        bw.write(line);
-        bw.newLine();
+    synchronized (RESOURCE_LOCK) {
+      try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(RESOURCE_FILE),
+          StandardCharsets.UTF_8)) {
+        for (CampusResource r : resourceList) {
+          String line = String.format("%s,%s,%s,%s,%s,%s",
+              r.getId(),
+              r.getName(),
+              r.getType(),
+              r.getStatus().name(),
+              r.getLocation(),
+              r.getDescription()
+          );
+          bw.write(line);
+          bw.newLine();
+        }
+      } catch (IOException e) {
+        throw new RuntimeException("写入资源文件失败：" + e.getMessage(), e);
       }
-    } catch (IOException e) {
-      throw new RuntimeException("写入资源文件失败：" + e.getMessage(), e);
     }
   }
 
@@ -273,39 +277,41 @@ public class FileUtil {
     return list;
   }
 
+  private static final Object RESERVE_LOCK = new Object();
   /**
    * 将预约记录集合覆盖写入文件.
    *
    * @param list 预约记录列表.
    */
-
   public static void saveReserveRecords(List<ReserveRecord> list) {
     initReserveFile();
-    try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(RESERVE_FILE),
-        StandardCharsets.UTF_8)) {
-      for (ReserveRecord r : list) {
-        String auditTimeStr = r.getAuditTime()
-            == null ? "NULL" : r.getAuditTime().format(DATE_TIME_FORMATTER);
-        String rejectReasonStr = r.getRejectReason()
-            == null ? "NULL" : r.getRejectReason();
+    synchronized (RESERVE_LOCK) {
+      try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(RESERVE_FILE),
+          StandardCharsets.UTF_8)) {
+        for (ReserveRecord r : list) {
+          String auditTimeStr = r.getAuditTime()
+              == null ? "NULL" : r.getAuditTime().format(DATE_TIME_FORMATTER);
+          String rejectReasonStr = r.getRejectReason()
+              == null ? "NULL" : r.getRejectReason();
 
-        String line = String.format("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
-            r.getRecordId(),
-            r.getResourceId(),
-            r.getApplicantUsername(),
-            r.getApplyTime().format(DATE_TIME_FORMATTER),
-            r.getReserveStartTime().format(DATE_TIME_FORMATTER),
-            r.getReserveEndTime().format(DATE_TIME_FORMATTER),
-            r.getStatus().name(),
-            r.getRemark(),
-            rejectReasonStr,
-            auditTimeStr
-        );
-        bw.write(line);
-        bw.newLine();
+          String line = String.format("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
+              r.getRecordId(),
+              r.getResourceId(),
+              r.getApplicantUsername(),
+              r.getApplyTime().format(DATE_TIME_FORMATTER),
+              r.getReserveStartTime().format(DATE_TIME_FORMATTER),
+              r.getReserveEndTime().format(DATE_TIME_FORMATTER),
+              r.getStatus().name(),
+              r.getRemark(),
+              rejectReasonStr,
+              auditTimeStr
+          );
+          bw.write(line);
+          bw.newLine();
+        }
+      } catch (IOException e) {
+        throw new RuntimeException("写入预约记录文件失败：" + e.getMessage(), e);
       }
-    } catch (IOException e) {
-      throw new RuntimeException("写入预约记录文件失败：" + e.getMessage(), e);
     }
   }
 
@@ -485,6 +491,8 @@ public class FileUtil {
     return sb.toString();
   }
 
+  private static final Object LOG_LOCK = new Object();
+
   /**
    * 追加方法.
    *
@@ -495,14 +503,16 @@ public class FileUtil {
       return;
     }
     initOperationLogFile();
-    try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(LOG_FILE),
-        StandardCharsets.UTF_8,
-        StandardOpenOption.CREATE,
-        StandardOpenOption.APPEND)) {
-      bw.write(formatLogLine(log));
-      bw.newLine();
-    } catch (IOException e) {
-      throw new RuntimeException("追加操作日志失败：" + e.getMessage(), e);
+    synchronized (LOG_LOCK) {
+      try (BufferedWriter bw = Files.newBufferedWriter(Paths.get(LOG_FILE),
+          StandardCharsets.UTF_8,
+          StandardOpenOption.CREATE,
+          StandardOpenOption.APPEND)) {
+        bw.write(formatLogLine(log));
+        bw.newLine();
+      } catch (IOException e) {
+        throw new RuntimeException("追加操作日志失败：" + e.getMessage(), e);
+      }
     }
   }
 

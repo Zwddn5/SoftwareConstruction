@@ -164,8 +164,8 @@ public class StudentView {
     Result<ReserveRecord> applyResult = reserveController.submitApply(
         loginStudent.getUsername(),
         resId,
-        start.toString(),
-        end.toString(),
+        start.format(FORMATTER),
+        end.format(FORMATTER),
         remark
     );
     System.out.println(applyResult.getMsg());

@@ -2,6 +2,8 @@ package dao;
 
 import entity.OperationLogRecord;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import utils.FileUtil;
 
 /**
@@ -12,7 +14,7 @@ public class OperationLogDao {
   private final List<OperationLogRecord> logList;
 
   private OperationLogDao() {
-    logList = FileUtil.loadOperationLog();
+    logList = new CopyOnWriteArrayList<>(FileUtil.loadOperationLog());
   }
 
   public static OperationLogDao getInstance() {

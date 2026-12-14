@@ -2,6 +2,8 @@ package dao;
 
 import entity.ReserveRecord;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import utils.FileUtil;
 
 /**
@@ -15,7 +17,7 @@ public class ReserveRecordDao {
    * 构造方法.
    */
   private ReserveRecordDao() {
-    reserveRecordList = FileUtil.loadReserveRecords();
+    reserveRecordList = new CopyOnWriteArrayList<>(FileUtil.loadReserveRecords());
   }
 
   /**

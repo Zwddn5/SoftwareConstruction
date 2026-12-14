@@ -3,6 +3,8 @@ package dao;
 import entity.User;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import utils.FileUtil;
 
 /**
@@ -19,7 +21,7 @@ public class UserDao {
    */
 
   private UserDao() {
-    userList = FileUtil.loadUsers();
+    userList = new CopyOnWriteArrayList<>(FileUtil.loadUsers());
     // 和原来SystemMain逻辑保持一致：没有用户就插入默认admin
     addAdmin();
   }

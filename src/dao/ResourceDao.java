@@ -2,6 +2,8 @@ package dao;
 
 import entity.CampusResource;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import utils.FileUtil;
 
 /**
@@ -14,7 +16,7 @@ public class ResourceDao {
   private final List<CampusResource> resourceList;
 
   private ResourceDao() {
-    resourceList = FileUtil.loadResources();
+    resourceList = new CopyOnWriteArrayList<>(FileUtil.loadResources());
   }
 
   public static ResourceDao getInstance() {
