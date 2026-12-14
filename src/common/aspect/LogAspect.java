@@ -1,14 +1,12 @@
 package common.aspect;
 
 import common.annotation.OperationLog;
-import common.result.Result;
 import dao.DaoFactory;
 import dao.OperationLogDao;
 import entity.OperationLogRecord;
-
+import utils.ObjectReflectUtil;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.UUID;
 
 public class LogAspect {
@@ -28,16 +26,16 @@ public class LogAspect {
 
     // 基础信息预先准备
     String logId = UUID.randomUUID().toString().substring(0, 12);
-    String paramsStr = Arrays.toString(args);
     String fullMethodName = target.getClass().getName() + "." + methodName;
+
     OperationLogRecord logRecord = new OperationLogRecord();
     logRecord.setLogId(logId);
     logRecord.setUsername(username);
     logRecord.setOperateTime(LocalDateTime.now());
     logRecord.setMethodFullName(fullMethodName);
-    logRecord.setParams(paramsStr);
+    logRecord.setParams(ObjectReflectUtil.objectToString(args));
 
-    Object businessResult = null; // 提到try外面
+    Object businessResult = null;
     try {
       Method targetMethod = target.getClass().getMethod(methodName, paramTypes);
       OperationLog anno = targetMethod.getAnnotation(OperationLog.class);
@@ -48,7 +46,7 @@ public class LogAspect {
       logRecord.setOperationDesc(anno.value());
 
       businessResult = targetMethod.invoke(target, args);
-      logRecord.setResultInfo(businessResult.toString());
+      logRecord.setResultInfo(ObjectReflectUtil.objectToString(businessResult));
       logRecord.setExceptionMsg(null);
 
     } catch (Exception e) {

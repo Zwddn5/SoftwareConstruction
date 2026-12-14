@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
  * 预约记录服务类.
  */
 
+@SuppressWarnings("unused")
 public class ReserveRecordService {
   private static final ReserveRecordService INSTANCE = new ReserveRecordService();
   private final ReserveRecordDao reserveRecordDao;

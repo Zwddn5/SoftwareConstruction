@@ -5,6 +5,7 @@ import common.exception.BusinessException;
 import common.result.Result;
 import entity.User;
 import service.UserService;
+import utils.ObjectReflectUtil;
 
 /**
  * 用户控制器，负责接收视图层参数、做简单校验、调用用户服务.
@@ -31,6 +32,14 @@ public class UserController {
    * @return 登录结果
    */
   public Result<User> login(String username, String password) {
+    // 使用反射工具类校验传入的参数对象是否全空
+    User tempLogin = new User();
+    tempLogin.setUsername(username);
+    tempLogin.setPassword(password);
+    if (ObjectReflectUtil.isAllFieldNull(tempLogin)) {
+      return Result.fail("用户名和密码不能全部为空");
+    }
+
     if (username == null || username.isBlank()) {
       return Result.fail("用户名不能为空");
     }
