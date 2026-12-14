@@ -5,6 +5,8 @@ import dao.DaoFactory;
 import dao.OperationLogDao;
 import entity.OperationLogRecord;
 import utils.ObjectReflectUtil;
+import utils.ThreadPoolUtil;
+
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -61,6 +63,12 @@ public class LogAspect {
   }
 
   private void saveLog(OperationLogRecord record) {
-    logDao.append(record);
+    ThreadPoolUtil.execute(() ->{
+        try {
+          logDao.append(record);
+        } catch (Exception e) {
+          System.out.println("保存日志失败：" + e.getMessage());
+        }
+    });
   }
 }

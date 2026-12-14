@@ -11,7 +11,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Future;
+
 import service.ReserveRecordService;
+import utils.ThreadPoolUtil;
 
 /**
  * 预约控制器，作为视图层与预约服务层之间的桥梁.
@@ -229,5 +232,16 @@ public class ReserveController {
    */
   public Result<Map<ReserveStatus, Long>> getGlobalStatusStat() {
     return reserveRecordService.statGlobalStatus();
+  }
+
+  /**
+   * 任务17：异步查询资源统计
+   */
+  public Future<Result<List<ResourceStatDTO>>> getResourceStatAsync() {
+    return ThreadPoolUtil.submit(() -> {
+      // 模拟耗时统计
+      try { Thread.sleep(2000); } catch (InterruptedException e) {}
+      return reserveRecordService.statByResource();
+    });
   }
 }

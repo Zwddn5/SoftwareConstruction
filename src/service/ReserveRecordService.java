@@ -67,7 +67,7 @@ public class ReserveRecordService {
    * @return 操作结果,包含预约记录.
    */
   @OperationLog("提交预约申请")
-  public Result<ReserveRecord> submitApply(String applicantUsername,
+  public synchronized Result<ReserveRecord> submitApply(String applicantUsername,
                                            String resId,
                                            LocalDateTime start,
                                            LocalDateTime end,
@@ -95,7 +95,8 @@ public class ReserveRecordService {
 
     List<ReserveRecord> passReserveList = reserveList.stream()
         .filter(r -> resId.equals(r.getResourceId()))
-        .filter(r -> ReserveStatus.PASS.equals(r.getStatus()))
+        .filter(r -> ReserveStatus.PASS.equals(r.getStatus())
+            || ReserveStatus.PENDING.equals(r.getStatus()))
         .toList();
 
     for (ReserveRecord passRec : passReserveList) {
@@ -204,7 +205,7 @@ public class ReserveRecordService {
   /* 仅PENDING待审核可以通过；审核通过资源置OCCUPIED占用
    */
   @OperationLog("审核通过预约")
-  public Result<Void> auditPass(String loginRole, String recordId) {
+  public synchronized Result<Void> auditPass(String loginRole, String recordId) {
     if (!"admin".equals(loginRole)) {
       throw new PermissionDeniedException("权限不足，只有管理员可以执行审核");
     }
@@ -251,7 +252,7 @@ public class ReserveRecordService {
    * @return 操作结果.
    */
   @OperationLog("审核驳回预约")
-  public Result<Void> auditReject(String loginRole, String recordId, String rejectReason) {
+  public synchronized Result<Void> auditReject(String loginRole, String recordId, String rejectReason) {
     if (!"admin".equals(loginRole)) {
       throw new PermissionDeniedException("权限不足，只有管理员可以执行审核");
     }
