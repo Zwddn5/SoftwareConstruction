@@ -139,11 +139,11 @@ public class StudentView {
     System.out.print("请输入要预约的资源ID：");
     final String resId = scanner.nextLine();
 
-    System.out.println("请输入预约开始时间（格式 yyyy‑MM‑dd HH:mm:ss）");
+    System.out.println("请输入预约开始时间（格式 yyyy-MM-dd HH:mm:ss）");
     System.out.print("开始时间：");
     final String startStr = scanner.nextLine();
 
-    System.out.println("请输入预约结束时间（格式 yyyy‑MM‑dd HH:mm:ss）");
+    System.out.println("请输入预约结束时间（格式 yyyy-MM-dd HH:mm:ss）");
     System.out.print("结束时间：");
     final String endStr = scanner.nextLine();
 
@@ -157,7 +157,7 @@ public class StudentView {
       start = LocalDateTime.parse(startStr, FORMATTER);
       end = LocalDateTime.parse(endStr, FORMATTER);
     } catch (DateTimeParseException e) {
-      System.out.println("【时间格式错误】请严格按照 yyyy‑MM‑dd HH:mm:ss 输入！");
+      System.out.println("【时间格式错误】请严格按照 yyyy-MM-dd HH:mm:ss 输入！");
       return;
     }
 

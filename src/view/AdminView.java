@@ -7,6 +7,7 @@ import controller.ReserveController;
 import controller.ResourceController;
 import entity.*;
 import enums.ReserveStatus;
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -333,7 +334,9 @@ public class AdminView {
     int n;
     try {
       n = scanner.nextInt();
-    } catch (NumberFormatException e) {
+    // bug修复:nextInt() 抛的是 InputMismatchException，不是 NumberFormatException
+    } catch (InputMismatchException e) {
+      scanner.nextLine(); // 清掉非法输入，避免死循环
       System.out.println("数字格式错误");
       return;
     }

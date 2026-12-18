@@ -55,7 +55,10 @@ public class UserController {
       );
       return (Result<User>) obj;
     } catch (Exception e) {
-      return Result.fail(e.getMessage());
+      // bug修复，反射调用会把业务异常包进 InvocationTargetException，getMessage() 返回 null
+      // 真正的消息在最内层 cause 里，必须取最内层 cause 的真实消息
+      Throwable real = e.getCause() != null ? e.getCause() : e;
+      return Result.fail(real.getMessage());
     }
   }
 
@@ -83,7 +86,8 @@ public class UserController {
       );
       return (Result<Void>) obj;
     } catch (Exception e) {
-      return Result.fail(e.getMessage());
+      Throwable real = e.getCause() != null ? e.getCause() : e;
+      return Result.fail(real.getMessage());
     }
   }
 

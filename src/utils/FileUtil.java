@@ -24,14 +24,14 @@ import java.util.List;
 
 /**
  * V1.3 文件工具类，用户数据持久化.
- * 职责：自动创建user.txt，读取用户集合，写入用户集合；try‑with‑resources管理流.
+ * 职责：自动创建user.txt，读取用户集合，写入用户集合；try-with-resources管理流.
  */
 public class FileUtil {
 
   // 存放用户数据的文件，不存在自动创建
   private static final String USER_FILE = "users.txt";
   // 日期时间格式化器
-  private static final SimpleDateFormat SDF = new SimpleDateFormat("yyyy‑MM‑dd HH:mm:ss");
+  private static final SimpleDateFormat SDF = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
   /**
    * 初始化文件，不存在就新建文件.
@@ -208,7 +208,7 @@ public class FileUtil {
   private static final String RESERVE_FILE = "reserve.txt";
   // 日期时间格式化器
   private static final DateTimeFormatter DATE_TIME_FORMATTER
-      = DateTimeFormatter.ofPattern("yyyy‑MM‑dd HH:mm:ss");
+      = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
   /**
    * 初始化预约记录文件，不存在就新建文件.

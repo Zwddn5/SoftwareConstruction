@@ -35,7 +35,13 @@ public class LogAspect {
     logRecord.setUsername(username);
     logRecord.setOperateTime(LocalDateTime.now());
     logRecord.setMethodFullName(fullMethodName);
-    logRecord.setParams(ObjectReflectUtil.objectToString(args));
+    // bug修复:登录/注册入参含明文密码，写入日志前脱敏第二个参数
+    Object[] logArgs = args == null ? null : args.clone();
+    if (logArgs != null && logArgs.length >= 2
+        && ("doLogin".equals(methodName) || "doRegister".equals(methodName))) {
+      logArgs[1] = "******";
+    }
+    logRecord.setParams(ObjectReflectUtil.objectToString(logArgs));
 
     Object businessResult;
     try {

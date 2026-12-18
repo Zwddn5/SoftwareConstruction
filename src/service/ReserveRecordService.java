@@ -141,7 +141,8 @@ public class ReserveRecordService {
    * @return 操作结果,包含预约记录列表.
    */
   @OperationLog("取消预约")
-  public Result<Void> cancelReserve(String loginUsername,
+  // bug修复:与提交/审核方法保持一致加锁，避免取消与审核并发时状态错乱
+  public synchronized Result<Void> cancelReserve(String loginUsername,
                                     String recordId) {
     List<ReserveRecord> reserveList = reserveRecordDao.findAll();
 

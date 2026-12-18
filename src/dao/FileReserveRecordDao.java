@@ -11,6 +11,9 @@ import utils.FileUtil;
  */
 
 public class FileReserveRecordDao implements ReserveRecordDao {
+  // bug修复:真正的单例：原先 getInstance() 每次 new，导致内存副本各自独立
+  private static final FileReserveRecordDao INSTANCE = new FileReserveRecordDao();
+
   private final List<ReserveRecord> reserveRecordList;
 
   /**
@@ -26,7 +29,7 @@ public class FileReserveRecordDao implements ReserveRecordDao {
    * @return ReserveRecordDao实例.
    */
   public static FileReserveRecordDao getInstance() {
-    return new FileReserveRecordDao();
+    return INSTANCE;
   }
 
   /**

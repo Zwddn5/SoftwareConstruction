@@ -108,7 +108,10 @@ public final class ObjectReflectUtil {
       }
       first = false;
       sb.append(field.getName()).append('=');
-      if (value == null) {
+      // bug修复:敏感字段脱敏：password 等一律输出掩码，防止随日志外泄
+      if (isSensitiveField(field.getName())) {
+        sb.append(value == null ? "null" : "******");
+      } else if (value == null) {
         sb.append("null");
       } else if (isSimpleValue(value)) {
         sb.append(value);
@@ -206,6 +209,20 @@ public final class ObjectReflectUtil {
       }
     }
     return true;
+  }
+
+  /**
+   * [修复P1] 判断字段是否敏感，需要脱敏.
+   *
+   * @param fieldName 字段名.
+   * @return 命中敏感词返回 true.
+   */
+  private static boolean isSensitiveField(String fieldName) {
+    if (fieldName == null) {
+      return false;
+    }
+    String lower = fieldName.toLowerCase();
+    return lower.contains("password") || lower.contains("pwd") || lower.contains("secret");
   }
 
   /** 直接 toString 即可的简单类型：String、数字、布尔、枚举、Date、LocalDateTime 等. */

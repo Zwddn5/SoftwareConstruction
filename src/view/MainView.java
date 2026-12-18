@@ -116,6 +116,12 @@ public class MainView {
     String password = scanner.next();
 
     Result<User> loginResult = userController.login(username, password);
+    // bug修复，如果不判断，如果密码错误调用result.fail()方法时，date字段是null
+    // 后面进入菜单时会调用user.getRole()方法，会报空指针异常
+    if (!loginResult.isSuccess()) {
+      System.out.println(loginResult.getMsg());
+      return;
+    }
     User loginUser = loginResult.getData();
     System.out.println(loginResult.getMsg());
 
